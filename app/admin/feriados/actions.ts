@@ -111,3 +111,4 @@ export async function importNationalAction(
     );
   }
   return inserted.length === 0
+}
