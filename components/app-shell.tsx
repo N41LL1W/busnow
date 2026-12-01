@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { BottomNav } from "./nav-links";
 import { NoticeBanner } from "./notice-banner";
 import { SiteFooter } from "./site-footer";
@@ -13,7 +13,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <NoticeBanner />
       <main className="flex-1">{children}</main>
       <SiteFooter />
-      <BottomNav />
+      <Suspense fallback={null}>
+        <BottomNav />
+      </Suspense>
     </div>
   );
 }

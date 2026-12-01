@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
 import { DesktopNav } from "./nav-links";
@@ -42,7 +43,10 @@ export async function SiteHeader() {
         </Link>
 
         <div className="flex items-center gap-1">
-          <DesktopNav />
+          {/* Suspense: o link ativo depende da rota aberta */}
+          <Suspense fallback={null}>
+            <DesktopNav />
+          </Suspense>
           <ThemeToggle />
         </div>
       </div>

@@ -16,7 +16,7 @@ async function AdminBar() {
   return (
     <nav
       aria-label="Menu do painel"
-      className="fixed bottom-3 left-1/2 z-2000 flex max-w-[95vw] -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl bg-slate-900/95 px-4 py-2 text-xs text-white shadow-lg"
+      className="fixed bottom-3 left-1/2 print:hidden z-2000 flex max-w-[95vw] -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl bg-slate-900/95 px-4 py-2 text-xs text-white shadow-lg"
     >
       <span className="text-slate-400">{admin.name}</span>
       <Link href="/admin/linhas" className="text-blue-300">
@@ -36,6 +36,12 @@ async function AdminBar() {
       </Link>
       <Link href="/admin/avisos" className="text-blue-300">
         Avisos
+      </Link>
+      <Link href="/admin/qrcodes" className="text-blue-300">
+        QR Codes
+      </Link>
+      <Link href="/admin/dados" className="text-blue-300">
+        Dados
       </Link>
       <Link href="/admin/auditoria" className="text-blue-300">
         Atividades
@@ -63,6 +69,8 @@ export default function AdminLayout({
   return (
     <>
       {children}
+      {/* Espaço para a barra fixa do painel não cobrir o fim da página */}
+      <div aria-hidden="true" className="h-24 bg-slate-900 print:hidden" />
       {/* Suspense: descobrir quem está logado depende do pedido de cada pessoa */}
       <Suspense fallback={null}>
         <AdminBar />
