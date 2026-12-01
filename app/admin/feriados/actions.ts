@@ -59,6 +59,7 @@ export async function createHolidayAction(
   );
   return { ok: true };
 }
+
 export async function deleteHolidayAction(formData: FormData) {
   const admin = await requireAdmin();
   const id = Number(formData.get("id"));
@@ -111,4 +112,6 @@ export async function importNationalAction(
     );
   }
   return inserted.length === 0
+    ? { error: `Os feriados nacionais de ${year} já estavam cadastrados.` }
+    : { ok: true };
 }
