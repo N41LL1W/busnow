@@ -106,6 +106,13 @@ export async function saveMinutesAction(
     return { error: "Duração da volta: informe de 5 a 300 minutos." };
   }
 
+  const [line] = await db
+    .select({ code: lines.code })
+    .from(lines)
+    .where(eq(lines.id, lineId))
+    .limit(1);
+  if (!line) return { error: "Linha não encontrada." };
+
   // As paradas vêm do banco (não do formulário): só valem as da própria linha
   const lineStopRows = await db
     .select({ id: lineStops.id, name: stops.name })
