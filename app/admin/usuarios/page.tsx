@@ -67,8 +67,9 @@ async function Gate() {
         </ul>
         <p className="mt-3 text-slate-400">
           Criar usuários e trocar perfis: no computador do responsável, com{" "}
-          <code>npm run admin -- create e-mail Nome --perfil editor</code> e{" "}
-          <code>npm run admin -- role e-mail auditor</code>.
+          <code>npm run admin -- create e-mail Nome</code> (nasce como
+          administrador) e depois{" "}
+          <code>npm run admin -- role e-mail editor</code> (ou auditor).
         </p>
       </section>
     </>

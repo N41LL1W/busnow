@@ -8,7 +8,7 @@ config({ path: ".env.local" });
 
 const USAGE = `Uso:
   npm run admin -- list
-  npm run admin -- create <email> <nome> [--perfil admin|editor|auditor]
+  npm run admin -- create <email> <nome>      (nasce como administrador)
   npm run admin -- role <email> <admin|editor|auditor>
   npm run admin -- reset <email>
   npm run admin -- disable <email>
