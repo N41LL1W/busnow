@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { formatEta, type Arrival } from "@/lib/eta";
 import { setMyStop } from "@/lib/my-stop";
+import { trackUsage } from "@/lib/usage-client";
 
 type Props = {
   stopId: number;
@@ -15,6 +16,11 @@ type Result = { arrivals: Arrival[] } | "error" | null;
 export function StopArrivals({ stopId, stopName, lines }: Props) {
   const [result, setResult] = useState<Result>(null);
   const [saved, setSaved] = useState(false);
+
+  // Conta uma leitura de QR Code deste ponto (anônimo)
+  useEffect(() => {
+    trackUsage("qr", stopId);
+  }, [stopId]);
 
   useEffect(() => {
     let active = true;

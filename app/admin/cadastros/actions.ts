@@ -5,9 +5,9 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { lines, lineStops, stops, vehicles } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-guard";
+import { recordAudit } from "@/lib/audit";
 import { contrastWithWhite, isHexColor, MIN_CONTRAST } from "@/lib/color";
 import type { FormState } from "../form-state";
-import { recordAudit } from "@/lib/audit";
 
 const text = (formData: FormData, name: string) =>
   String(formData.get(name) ?? "").trim();
@@ -33,7 +33,7 @@ export async function createLineAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
 
   const code = text(formData, "code").toUpperCase();
   const name = text(formData, "name");
@@ -65,7 +65,7 @@ export async function updateLineAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
 
   const id = toId(formData.get("id"));
   const name = text(formData, "name");
@@ -78,7 +78,6 @@ export async function updateLineAction(
   const colorError = checkColor(color);
   if (colorError) return { error: colorError };
 
-  await db
   const active = formData.get("active") === "on";
   const [updated] = await db
     .update(lines)
@@ -103,7 +102,7 @@ export async function deleteLineAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
 
   const id = toId(formData.get("id"));
   if (!id) return { error: "Linha inválida." };
@@ -111,7 +110,7 @@ export async function deleteLineAction(
     return { error: "Marque a confirmação para apagar." };
   }
 
-    const [line] = await db
+  const [line] = await db
     .select({ code: lines.code, name: lines.name })
     .from(lines)
     .where(eq(lines.id, id))
@@ -158,7 +157,7 @@ export async function createVehicleAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
 
   const externalId = text(formData, "externalId");
   const label = text(formData, "label");
@@ -195,7 +194,7 @@ export async function updateVehicleAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
 
   const id = toId(formData.get("id"));
   const label = text(formData, "label");
@@ -207,7 +206,6 @@ export async function updateVehicleAction(
   const choice = await parseLineChoice(formData.get("lineId"));
   if ("error" in choice) return choice;
 
-  await db
   const active = formData.get("active") === "on";
   const [updated] = await db
     .update(vehicles)
@@ -227,7 +225,7 @@ export async function updateVehicleAction(
 }
 
 export async function deleteVehicleAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
   const id = toId(formData.get("id"));
   if (!id) return;
 

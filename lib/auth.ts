@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { cache } from "react";
 import { db } from "@/db";
 import { adminSessions, admins } from "@/db/auth-schema";
+import { can, type Permission, type Role } from "@/lib/permissions";
 import { hashPassword, verifyPassword } from "@/lib/password";
 
 const SESSION_COOKIE = "busnow_session";
@@ -12,7 +13,12 @@ const SESSION_DAYS = 7;
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
 
-export type AdminUser = { id: number; email: string; name: string };
+export type AdminUser = {
+  id: number;
+  email: string;
+  name: string;
+  role: Role;
+};
 
 // O cookie guarda o código; o banco guarda só a impressão dele
 const hashToken = (token: string) =>
@@ -71,7 +77,12 @@ export const getCurrentAdmin = cache(async (): Promise<AdminUser | null> => {
   if (!token) return null;
 
   const [row] = await db
-    .select({ id: admins.id, email: admins.email, name: admins.name })
+    .select({
+      id: admins.id,
+      email: admins.email,
+      name: admins.name,
+      role: admins.role,
+    })
     .from(adminSessions)
     .innerJoin(admins, eq(adminSessions.adminId, admins.id))
     .where(
@@ -128,12 +139,17 @@ export async function attemptLogin(
     .where(eq(admins.id, admin.id));
 
   await createSession(admin.id);
-  return { id: admin.id, email: admin.email, name: admin.name };
+  return {
+    id: admin.id,
+    email: admin.email,
+    name: admin.name,
+    role: admin.role,
+  };
 }
 
 // A requisição veio do próprio site? Um site mal-intencionado aberto em outra
 // aba não consegue fazer o navegador do administrador mandar isto.
-function isSameOrigin(request: Request): boolean {
+export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   const host = request.headers.get("host");
   if (!origin || !host) return false;
@@ -146,17 +162,26 @@ function isSameOrigin(request: Request): boolean {
 
 // Guarda das APIs do painel. Devolve a resposta de erro (401 ou 403) se a
 // pessoa não puder passar, ou null se puder. Uso:
-//   const denied = await requireAdminApi(request);
+//   const denied = await requireAdminApi(request, "content.write");
 //   if (denied) return denied;
+// Sem informar a permissão, basta estar logado.
 export async function requireAdminApi(
-  request?: Request
+  request?: Request,
+  permission?: Permission
 ): Promise<NextResponse | null> {
   if (request && request.method !== "GET" && !isSameOrigin(request)) {
     return NextResponse.json({ error: "Origem não permitida." }, { status: 403 });
   }
 
-  if (!(await getCurrentAdmin())) {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
+  }
+  if (permission && !can(admin.role, permission)) {
+    return NextResponse.json(
+      { error: "Seu perfil não tem permissão para isto." },
+      { status: 403 }
+    );
   }
 
   return null;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { trackUsage } from "./usage-client";
 
 // "Meu ponto": a parada favorita do passageiro, guardada no próprio celular
 // (localStorage). Nada vai para o servidor: não há conta nem dado pessoal.
@@ -34,6 +35,7 @@ export function setMyStop(stopId: number | null): void {
   } catch {
     // sem armazenamento: ignora
   }
+  if (stopId !== null) trackUsage("stop", stopId);
   window.dispatchEvent(new Event(EVENT));
 }
 

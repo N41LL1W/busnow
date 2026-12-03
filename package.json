@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:ws": "tsx scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx db/seed.ts",
     "check:eta": "tsx scripts/check-eta.ts",
@@ -18,7 +19,9 @@
     "admin": "tsx scripts/admin.ts",
     "backup": "tsx scripts/backup.ts",
     "restore": "tsx scripts/restore.ts",
-    "check:csv": "tsx scripts/check-csv.ts"
+    "check:csv": "tsx scripts/check-csv.ts",
+    "check:ingest": "tsx scripts/check-ingest.ts",
+    "demo:ingest": "tsx scripts/demo-ingest.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",

@@ -76,7 +76,7 @@ function findReversals(nodes: NodeRow[]): string[] {
 
 export async function POST(request: Request) {
   // Só administradores logados, e só pedidos vindos do próprio site
-  const denied = await requireAdminApi(request);
+  const denied = await requireAdminApi(request, "content.write");
   if (denied) return denied;
 
   let json: unknown;

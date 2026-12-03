@@ -6,9 +6,18 @@ import { lines, lineStops, schedules, stops } from "@/db/schema";
 import { requireAdminApi, getCurrentAdmin } from "@/lib/auth";
 import { recordAudit } from "@/lib/audit";
 import { toCsv } from "@/lib/csv";
+import { getSituationReport, getUsageReport } from "@/lib/reports";
 import { getSaoPauloDateKey } from "@/lib/time";
 
-const KINDS = ["linhas", "paradas", "horarios", "atividades"] as const;
+const KINDS = [
+  "linhas",
+  "paradas",
+  "horarios",
+  "atividades",
+  "relatorio-situacao",
+  "uso",
+  "pontos-mais-consultados",
+] as const;
 type Kind = (typeof KINDS)[number];
 
 const dateTime = new Intl.DateTimeFormat("pt-BR", {
@@ -84,6 +93,38 @@ async function build(kind: Kind): Promise<{ csv: string; count: number }> {
     };
   }
 
+  if (kind === "relatorio-situacao") {
+    const { checks } = await getSituationReport();
+    const rows = checks.flatMap((check) =>
+      check.items.length === 0
+        ? [[check.title, "ok", ""]]
+        : check.items.map((item) => [check.title, "atenção", item])
+    );
+    return { count: rows.length, csv: toCsv(["verificacao", "situacao", "item"], rows) };
+  }
+
+  if (kind === "uso") {
+    const report = await getUsageReport(90);
+    return {
+      count: report.days.length,
+      csv: toCsv(
+        ["data", "acessos", "pontos_escolhidos", "qr_lidos"],
+        report.days.map((d) => [d.day, d.visits, d.stops, d.qr])
+      ),
+    };
+  }
+
+  if (kind === "pontos-mais-consultados") {
+    const report = await getUsageReport(90);
+    return {
+      count: report.topStops.length,
+      csv: toCsv(
+        ["ponto", "pontos_escolhidos", "qr_lidos", "total"],
+        report.topStops.map((s) => [s.name, s.stop, s.qr, s.total])
+      ),
+    };
+  }
+
   const rows = await db
     .select()
     .from(auditLog)
@@ -104,7 +145,13 @@ export async function GET(
 ) {
   await connection();
 
-  const denied = await requireAdminApi(request);
+  // Atividades trazem nomes e e-mails de quem trabalha no painel: só quem
+  // tem permissão de auditoria baixa. Os demais arquivos: qualquer perfil.
+  const { kind: requested } = await context.params;
+  const denied = await requireAdminApi(
+    request,
+    requested === "atividades" ? "audit.view" : "data.export"
+  );
   if (denied) return denied;
 
   const { kind } = await context.params;

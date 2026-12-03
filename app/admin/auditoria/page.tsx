@@ -25,7 +25,7 @@ function href(area: string | null, page: number): string {
 }
 
 async function Gate({ searchParams }: { searchParams: SearchParams }) {
-  await requireAdmin();
+  await requireAdmin("audit.view");
 
   const params = await searchParams;
   const area =

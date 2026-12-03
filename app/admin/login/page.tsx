@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentAdmin } from "@/lib/auth";
+import { landingPath } from "@/lib/permissions";
 import { LoginForm } from "./login-form";
 
 // Quem já está logado vai direto para o editor
 async function Gate() {
-  if (await getCurrentAdmin()) redirect("/admin/linhas");
+  const admin = await getCurrentAdmin();
+  if (admin) redirect(landingPath(admin.role));
   return <LoginForm />;
 }
 

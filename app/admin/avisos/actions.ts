@@ -6,8 +6,8 @@ import { z } from "zod";
 import { db } from "@/db";
 import { notices } from "@/db/settings-schema";
 import { requireAdmin } from "@/lib/admin-guard";
-import type { FormState } from "../form-state";
 import { recordAudit } from "@/lib/audit";
+import type { FormState } from "../form-state";
 
 // O campo datetime-local manda "2026-11-20T08:30", sem fuso. O app atende
 // cidades de SP (UTC-3, sem horário de verão desde 2019): lemos assim.
@@ -30,7 +30,7 @@ export async function createNoticeAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-    const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
 
   const parsed = schema.safeParse({
     message: String(formData.get("message") ?? ""),
@@ -65,7 +65,7 @@ export async function createNoticeAction(
 
 // Liga/desliga um aviso sem apagar
 export async function toggleNoticeAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id) || id <= 0) return;
 
@@ -85,7 +85,7 @@ export async function toggleNoticeAction(formData: FormData) {
 }
 
 export async function deleteNoticeAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id) || id <= 0) return;
 

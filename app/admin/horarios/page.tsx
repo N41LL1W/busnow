@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { ScheduleEditor, type EditorLine } from "./schedule-editor";
 
 async function Gate() {
-  await requireAdmin();
+  await requireAdmin("content.write");
 
   const [lineRows, stopRows, scheduleRows] = await Promise.all([
     db

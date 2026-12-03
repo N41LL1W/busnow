@@ -11,9 +11,10 @@ import {
   destroySession,
   getCurrentAdmin,
 } from "@/lib/auth";
+import { recordAudit } from "@/lib/audit";
+import { landingPath } from "@/lib/permissions";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import type { FormState } from "./form-state";
-import { recordAudit } from "@/lib/audit";
 
 const MAX_LENGTH = 200; // senhas gigantes só serviriam para sobrecarregar o servidor
 
@@ -36,7 +37,7 @@ export async function loginAction(
   }
 
   await recordAudit(admin, "access.login", "Entrou no painel");
-  redirect("/admin/linhas");
+  redirect(landingPath(admin.role));
 }
 
 export async function logoutAction() {

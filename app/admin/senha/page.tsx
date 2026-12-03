@@ -15,8 +15,8 @@ export default function PasswordPage() {
       <Suspense fallback={null}>
         <Gate />
       </Suspense>
-      <Link href="/admin/linhas" className="text-sm text-blue-300">
-        ← Voltar ao editor
+      <Link href="/admin" className="text-sm text-blue-300">
+        ← Voltar
       </Link>
     </main>
   );

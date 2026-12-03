@@ -5,9 +5,9 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { holidays } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-guard";
+import { recordAudit } from "@/lib/audit";
 import { nationalHolidays } from "@/lib/national-holidays";
 import type { FormState } from "../form-state";
-import { recordAudit } from "@/lib/audit";
 
 // "2026-11-20" existe de verdade? (barra "2026-02-30")
 function isRealDate(value: string): boolean {
@@ -26,7 +26,7 @@ export async function createHolidayAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
 
   const date = String(formData.get("date") ?? "");
   const name = String(formData.get("name") ?? "").trim();
@@ -61,7 +61,7 @@ export async function createHolidayAction(
 }
 
 export async function deleteHolidayAction(formData: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id) || id <= 0) return;
 
@@ -84,7 +84,7 @@ export async function importNationalAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
 
   const year = Number(formData.get("year"));
   if (!Number.isInteger(year) || year < 2020 || year > 2100) {

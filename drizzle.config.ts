@@ -9,6 +9,8 @@ export default defineConfig({
     "./db/auth-schema.ts",
     "./db/settings-schema.ts",
     "./db/audit-schema.ts",
+    "./db/ingest-schema.ts",
+    "./db/usage-schema.ts",
   ],
   out: "./drizzle",
   dialect: "postgresql",

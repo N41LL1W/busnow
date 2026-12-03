@@ -4,7 +4,7 @@ import { readSettings } from "@/lib/settings";
 import { AppearanceForm } from "./appearance-form";
 
 async function Gate() {
-  await requireAdmin();
+  await requireAdmin("settings.write");
   // Direto do banco (sem cache): o painel sempre mostra o valor atual
   const settings = await readSettings();
   return <AppearanceForm settings={settings} />;

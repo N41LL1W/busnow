@@ -1,11 +1,18 @@
 import {
   boolean,
   integer,
+  pgEnum,
   pgTable,
   serial,
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+
+// Perfis de acesso (veja lib/permissions.ts)
+//   admin   = tudo
+//   editor  = cadastros, horários, feriados, avisos e importação
+//   auditor = só leitura: atividades (auditoria) e exportações
+export const adminRole = pgEnum("admin_role", ["admin", "editor", "auditor"]);
 
 // Quem pode entrar no painel
 export const admins = pgTable("admins", {
@@ -14,6 +21,8 @@ export const admins = pgTable("admins", {
   name: text("name").notNull(),
   // Nunca guardamos a senha: só a "impressão" dela (scrypt)
   passwordHash: text("password_hash").notNull(),
+  // Contas já existentes continuam com acesso total
+  role: adminRole("role").notNull().default("admin"),
   active: boolean("active").notNull().default(true),
   // Proteção contra tentativas de adivinhar a senha
   failedAttempts: integer("failed_attempts").notNull().default(0),

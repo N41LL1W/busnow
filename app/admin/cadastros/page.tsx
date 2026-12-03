@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { CadastrosEditor } from "./cadastros-editor";
 
 async function Gate() {
-  await requireAdmin();
+  await requireAdmin("content.write");
 
   const [lineRows, pointCounts, vehicleRows] = await Promise.all([
     db

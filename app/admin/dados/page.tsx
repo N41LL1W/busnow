@@ -1,16 +1,24 @@
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin-guard";
+import { can } from "@/lib/permissions";
 import { ImportForm } from "./import-form";
 
 const EXPORTS = [
   { kind: "linhas", label: "Linhas" },
   { kind: "paradas", label: "Paradas e trajeto" },
   { kind: "horarios", label: "Horários de saída" },
+  { kind: "relatorio-situacao", label: "Relatório de situação" },
+  { kind: "uso", label: "Uso do app por dia (90 dias)" },
+  { kind: "pontos-mais-consultados", label: "Pontos mais consultados (90 dias)" },
   { kind: "atividades", label: "Atividades do painel (até 10.000)" },
 ];
 
 async function Gate() {
-  await requireAdmin();
+  const admin = await requireAdmin("data.export");
+  const exports = EXPORTS.filter(
+    (item) => item.kind !== "atividades" || can(admin.role, "audit.view")
+  );
+  const canImport = can(admin.role, "content.write");
 
   return (
     <div className="mt-6 space-y-8">
@@ -23,7 +31,7 @@ async function Gate() {
           Atividades.
         </p>
         <ul className="mt-3 space-y-2">
-          {EXPORTS.map((item) => (
+          {exports.map((item) => (
             <li key={item.kind}>
               <a
                 href={`/api/admin/export/${item.kind}`}
@@ -36,6 +44,7 @@ async function Gate() {
         </ul>
       </section>
 
+      {canImport && (
       <section aria-labelledby="imp">
         <h2 id="imp" className="text-lg font-semibold">
           Importar horários (CSV)
@@ -49,6 +58,7 @@ async function Gate() {
         </p>
         <ImportForm />
       </section>
+      )}
 
       <section aria-labelledby="bkp">
         <h2 id="bkp" className="text-lg font-semibold">

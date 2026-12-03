@@ -2,12 +2,14 @@ import { config } from "dotenv";
 import { randomInt } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { hashPassword } from "../lib/password";
+import { isRole, ROLES, type Role } from "../lib/permissions";
 
 config({ path: ".env.local" });
 
 const USAGE = `Uso:
   npm run admin -- list
-  npm run admin -- create <email> <nome>
+  npm run admin -- create <email> <nome> [--perfil admin|editor|auditor]
+  npm run admin -- role <email> <admin|editor|auditor>
   npm run admin -- reset <email>
   npm run admin -- disable <email>
   npm run admin -- enable <email>`;
@@ -19,7 +21,21 @@ function generatePassword(length = 16): string {
 }
 
 async function main() {
-  const [command, emailArg, ...nameParts] = process.argv.slice(2);
+  const [command, emailArg, ...rest] = process.argv.slice(2);
+
+  // --perfil <valor> pode aparecer depois do nome
+  let role: Role = "admin";
+  const flag = rest.indexOf("--perfil");
+  if (flag >= 0) {
+    const value = rest[flag + 1] ?? "";
+    if (!isRole(value)) {
+      console.error("Perfil inválido. Use admin, editor ou auditor.");
+      process.exit(1);
+    }
+    role = value;
+    rest.splice(flag, 2);
+  }
+  const nameParts = rest;
 
   if (!command) {
     console.log(USAGE);
@@ -35,7 +51,7 @@ async function main() {
     if (rows.length === 0) console.log("Nenhum administrador cadastrado.");
     for (const row of rows) {
       console.log(
-        `${row.active ? "ativo  " : "INATIVO"}  ${row.email}  (${row.name})  último acesso: ${
+        `${row.active ? "ativo  " : "INATIVO"}  ${row.email}  (${row.name})  perfil: ${ROLES[row.role]}  último acesso: ${
           row.lastLoginAt ? row.lastLoginAt.toISOString() : "nunca"
         }`
       );
@@ -69,10 +85,11 @@ async function main() {
     const password = generatePassword();
     await db
       .insert(admins)
-      .values({ email, name, passwordHash: await hashPassword(password) });
+      .values({ email, name, role, passwordHash: await hashPassword(password) });
 
     console.log("Administrador criado.");
     console.log(`  E-mail: ${email}`);
+    console.log(`  Perfil: ${ROLES[role]}`);
     console.log(`  Senha temporária: ${password}`);
     console.log(
       "Guarde a senha agora: ela não será mostrada de novo. Peça para a pessoa trocá-la no primeiro acesso (botão Trocar senha)."
@@ -85,7 +102,27 @@ async function main() {
     process.exit(1);
   }
 
-  if (command === "reset") {
+  if (command === "role") {
+    const wanted = nameParts[0] ?? "";
+    if (!isRole(wanted)) {
+      console.error("Informe o perfil: admin, editor ou auditor.\n" + USAGE);
+      process.exit(1);
+    }
+    if (existing.role === "admin" && wanted !== "admin") {
+      const all = await db.select().from(admins);
+      const otherAdmins = all.filter(
+        (a) => a.role === "admin" && a.active && a.id !== existing.id
+      );
+      if (otherAdmins.length === 0) {
+        console.error("Este é o único administrador ativo: não dá para rebaixá-lo.");
+        process.exit(1);
+      }
+    }
+    await db.update(admins).set({ role: wanted }).where(eq(admins.id, existing.id));
+    // Encerra os acessos: ao entrar de novo a pessoa já tem o perfil novo
+    await db.delete(adminSessions).where(eq(adminSessions.adminId, existing.id));
+    console.log(`${email} agora é ${ROLES[wanted]}. Os acessos dela foram encerrados.`);
+  } else if (command === "reset") {
     const password = generatePassword();
     await db
       .update(admins)

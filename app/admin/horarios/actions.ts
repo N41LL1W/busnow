@@ -5,8 +5,8 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { lines, lineStops, schedules, stops } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-guard";
-import type { FormState } from "../form-state";
 import { recordAudit } from "@/lib/audit";
+import type { FormState } from "../form-state";
 
 const DAYS = [
   { key: "weekday", label: "Segunda a sexta" },
@@ -43,7 +43,7 @@ export async function saveDeparturesAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
 
   const lineId = parseLineId(formData);
   if (!lineId) return { error: "Linha inválida." };
@@ -96,7 +96,7 @@ export async function saveMinutesAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("content.write");
 
   const lineId = parseLineId(formData);
   if (!lineId) return { error: "Linha inválida." };

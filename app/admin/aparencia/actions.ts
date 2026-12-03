@@ -6,9 +6,9 @@ import { z } from "zod";
 import { db } from "@/db";
 import { siteSettings } from "@/db/settings-schema";
 import { requireAdmin } from "@/lib/admin-guard";
+import { recordAudit } from "@/lib/audit";
 import { contrastWithWhite, isHexColor, MIN_CONTRAST } from "@/lib/color";
 import type { FormState } from "../form-state";
-import { recordAudit } from "@/lib/audit";
 
 const MAX_LOGO_BYTES = 300 * 1024;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -96,7 +96,7 @@ export async function saveSettingsAction(
   _previous: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("settings.write");
 
   const raw = Object.fromEntries(
     FIELD_NAMES.map((name) => [name, String(formData.get(name) ?? "")])

@@ -26,7 +26,7 @@ const formatter = new Intl.DateTimeFormat("pt-BR", {
 });
 
 async function Gate() {
-  await requireAdmin();
+  await requireAdmin("content.write");
   // O banco diz se o aviso está no ar (usa o relógio dele, sem depender do app)
   const rows = await db
     .select({

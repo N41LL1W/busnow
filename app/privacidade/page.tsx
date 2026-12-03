@@ -49,11 +49,31 @@ export default async function PrivacyPage() {
           <ul className="list-disc space-y-1 pl-5">
             <li>o tema escolhido (claro ou escuro);</li>
             <li>o ponto de ônibus que você marcou como &quot;meu ponto&quot;;</li>
-            <li>arquivos do aplicativo e uma página de &quot;sem conexão&quot;, para carregar mais rápido.</li>
+            <li>arquivos do aplicativo e uma página de &quot;sem conexão&quot;, para carregar mais rápido;</li>
+            <li>uma marca temporária, que some ao fechar a aba, para não contar o mesmo acesso várias vezes nas estatísticas abaixo.</li>
           </ul>
           <p>
             Você pode apagar isso a qualquer momento limpando os dados do site
             no navegador.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: "Estatísticas de uso, sem identificar você",
+      body: (
+        <>
+          <p>
+            Para saber se o serviço está sendo útil, o aplicativo soma, por
+            dia, quantos acessos houve, quais pontos foram escolhidos e
+            quantas vezes um QR Code de ponto foi lido. Guardamos apenas
+            esses totais.
+          </p>
+          <p>
+            Essas contagens não registram endereço IP, identificador do
+            aparelho, cookie, localização nem o horário de cada acesso, e não
+            permitem saber quem você é nem acompanhar o que você fez. Elas
+            não são usadas para publicidade.
           </p>
         </>
       ),

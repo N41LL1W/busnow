@@ -5,7 +5,7 @@ import { getSaoPauloDateKey } from "@/lib/time";
 import { HolidayManager } from "./holiday-manager";
 
 async function Gate() {
-  await requireAdmin();
+  await requireAdmin("content.write");
   const rows = await getHolidaysForAdmin();
 
   // Anos oferecidos para o cadastro dos feriados nacionais: este e o próximo

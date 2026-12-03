@@ -14,6 +14,7 @@ export const AUDIT_AREAS = {
   vehicle: "Veículos",
   route: "Trajeto",
   data: "Dados (CSV e backup)",
+  integration: "Integração",
 } as const;
 
 export type AuditArea = keyof typeof AUDIT_AREAS;

@@ -9,7 +9,7 @@ export async function GET() {
   await connection();
 
   // Só administradores logados
-  const denied = await requireAdminApi();
+  const denied = await requireAdminApi(undefined, "content.write");
   if (denied) return denied;
 
   const [allLines, rows] = await Promise.all([

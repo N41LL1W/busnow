@@ -1,11 +1,10 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getCurrentAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/admin-guard";
 import { LineEditor } from "./line-editor";
 
 // Sem login, ninguém vê o editor
 async function Guard() {
-  if (!(await getCurrentAdmin())) redirect("/admin/login");
+  await requireAdmin("content.write");
   return <LineEditor />;
 }
 
