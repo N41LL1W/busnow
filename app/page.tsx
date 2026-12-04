@@ -13,7 +13,12 @@ async function MapSection() {
     code: line.code,
     name: line.name,
     color: line.color,
-    stops: line.stops.map((stop) => ({ id: stop.id, name: stop.name })),
+    stops: line.stops.map((stop) => ({
+      id: stop.id,
+      name: stop.name,
+      latitude: stop.latitude,
+      longitude: stop.longitude,
+    })),
   }));
 
   return (

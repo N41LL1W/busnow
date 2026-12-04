@@ -21,6 +21,7 @@
     "restore": "tsx scripts/restore.ts",
     "check:csv": "tsx scripts/check-csv.ts",
     "check:ingest": "tsx scripts/check-ingest.ts",
+    "check:nearest": "tsx scripts/check-nearest.ts",
     "demo:ingest": "tsx scripts/demo-ingest.ts"
   },
   "dependencies": {

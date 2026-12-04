@@ -1,7 +1,7 @@
 import type { SiteSettings } from "@/lib/settings";
 
 // Data da última revisão dos textos legais. Atualize ao mudar qualquer um.
-export const LEGAL_UPDATED_AT = "2 de dezembro de 2026";
+export const LEGAL_UPDATED_AT = "3 de dezembro de 2026";
 
 // Nome do órgão responsável pelo serviço, para usar nos textos.
 // Sem cidade preenchida no painel, usa uma expressão neutra.

@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { formatEta, type Arrival } from "@/lib/eta";
 import { setMyStop, useMyStop } from "@/lib/my-stop";
+import { NearestStopButton } from "./nearest-stop-button";
 
 export type PanelLine = {
   code: string;
   name: string;
   color: string;
-  stops: { id: number; name: string }[];
+  stops: { id: number; name: string; latitude: number; longitude: number }[];
 };
 
 type Result = { stopId: number; arrivals: Arrival[] } | "error";
@@ -92,6 +93,8 @@ export function MyStopPanel({ lines }: { lines: PanelLine[] }) {
           ))}
         </select>
       </label>
+
+      <NearestStopButton stops={lines.flatMap((line) => line.stops)} />
 
       {stopId === null && (
         <p className="mt-3 text-sm text-muted">

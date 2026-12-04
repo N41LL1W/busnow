@@ -33,10 +33,29 @@ export default async function PrivacyPage() {
       body: (
         <p>
           Para usar o mapa, os horários e a previsão, você não precisa criar
-          conta nem informar nome, e-mail ou telefone. O aplicativo não pede a
-          sua localização, não usa publicidade e não usa ferramentas de
-          rastreamento de terceiros.
+          conta nem informar nome, e-mail ou telefone. O aplicativo não usa
+          publicidade e não usa ferramentas de rastreamento de terceiros.
         </p>
+      ),
+    },
+    {
+      title: "Localização do seu aparelho (opcional)",
+      body: (
+        <>
+          <p>
+            O aplicativo só pede a localização do seu aparelho se você tocar em
+            &quot;Achar o ponto mais perto de mim&quot;, e o navegador sempre
+            pergunta se você permite. Nesse caso, a sua posição é usada apenas
+            no próprio aparelho, na hora, para calcular a distância até os
+            pontos.
+          </p>
+          <p>
+            A sua posição não é enviada ao servidor, não é guardada e não entra
+            em nenhum registro nem estatística. Você pode negar a permissão e
+            escolher o ponto na lista, e o aplicativo continua funcionando
+            normalmente.
+          </p>
+        </>
       ),
     },
     {
