@@ -183,3 +183,20 @@ export const schedulesRelations = relations(schedules, ({ one }) => ({
 export const vehiclesRelations = relations(vehicles, ({ one }) => ({
   line: one(lines, { fields: [vehicles.lineId], references: [lines.id] }),
 }));
+// Arquivos enviados pelo painel (contrato da operadora, documentos de
+// ocorrência, foto do ponto). O arquivo em si fica no Vercel Blob (privado);
+// aqui guardamos só os dados dele. Sem chave estrangeira porque o dono pode
+// ser de tabelas diferentes: quem apaga o dono apaga os anexos (lib/attachments).
+export const attachmentOwner = pgEnum("attachment_owner", ["operator", "incident", "stop"]);
+
+export const attachments = pgTable("attachments", {
+  id: serial("id").primaryKey(),
+  ownerType: attachmentOwner("owner_type").notNull(),
+  ownerId: integer("owner_id").notNull(),
+  pathname: text("pathname").notNull(),
+  fileName: text("file_name").notNull(),
+  contentType: text("content_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  uploadedBy: text("uploaded_by").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

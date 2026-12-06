@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { lines, operators } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-guard";
 import { recordAudit } from "@/lib/audit";
+import { deleteAttachmentsOf } from "@/lib/attachments";
 import { brDate, optionalDate } from "@/lib/date-input";
 import { normalizeCnpj } from "@/lib/cnpj";
 import type { FormState } from "../form-state";
@@ -87,6 +88,7 @@ export async function deleteOperatorAction(formData: FormData) {
     .delete(operators)
     .where(eq(operators.id, id))
     .returning({ name: operators.name });
+  await deleteAttachmentsOf("operator", id);
   revalidatePath("/admin/operadoras");
   if (removed) {
     await recordAudit(admin, "operator.delete", `Operadora excluída: ${removed.name}`);

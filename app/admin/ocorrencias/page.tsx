@@ -2,6 +2,7 @@ import { asc, desc, eq, sql } from "drizzle-orm";
 import { Suspense } from "react";
 import { db } from "@/db";
 import { incidents, lines } from "@/db/schema";
+import { getAttachmentItems } from "@/lib/attachments";
 import { requireAdmin } from "@/lib/admin-guard";
 import { INCIDENT_KINDS } from "@/lib/incidents";
 import { IncidentManager, type IncidentRow } from "./incident-manager";
@@ -34,6 +35,7 @@ async function Gate() {
     db.select({ id: lines.id, code: lines.code, name: lines.name }).from(lines).orderBy(asc(lines.code)),
   ]);
 
+  const files = await getAttachmentItems("incident", rows.map((r) => r.incident.id));
   const data: IncidentRow[] = rows.map(({ incident: i, code }) => ({
     id: i.id,
     kindLabel: INCIDENT_KINDS[i.kind],
@@ -44,6 +46,7 @@ async function Gate() {
     resolved: i.resolvedAt !== null,
     resolvedLabel: i.resolvedAt ? `Resolvida em ${fmt.format(i.resolvedAt)}` : "",
     resolution: i.resolution ?? "",
+    files: files.get(i.id) ?? [],
   }));
 
   return (

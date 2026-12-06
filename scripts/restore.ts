@@ -55,11 +55,13 @@ async function main() {
   d.operators ??= [];
   d.fares ??= [];
   d.incidents ??= [];
+  d.attachments ??= [];
 
   // Tudo ou nada: apaga (filhos antes dos pais) e regrava na ordem inversa.
   // Os ids originais são mantidos, então as ligações continuam certas.
   // Linhas de lines_stops/schedules/vehicles dependem de lines e stops.
   await db.batch([
+    db.delete(schema.attachments),
     db.delete(schema.incidents),
     db.delete(schema.fares),
     db.delete(schema.lineStops),
@@ -80,6 +82,7 @@ async function main() {
     ...(d.vehicles.length ? [db.insert(schema.vehicles).values(d.vehicles)] : []),
     ...(d.fares.length ? [db.insert(schema.fares).values(reviveDates(d.fares))] : []),
     ...(d.incidents.length ? [db.insert(schema.incidents).values(reviveDates(d.incidents))] : []),
+    ...(d.attachments.length ? [db.insert(schema.attachments).values(reviveDates(d.attachments))] : []),
     ...(d.siteSettings.length
       ? [db.insert(settings.siteSettings).values(reviveDates(d.siteSettings))]
       : []),
@@ -92,6 +95,7 @@ async function main() {
     "operators",
     "fares",
     "incidents",
+    "attachments",
     "lines",
     "stops",
     "line_stops",

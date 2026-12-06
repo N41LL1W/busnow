@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import type { AttachmentItem } from "@/lib/attachments";
+import { AttachmentPanel } from "../anexos/attachment-panel";
 import type { FormState } from "../form-state";
 import { createIncidentAction, deleteIncidentAction, resolveIncidentAction } from "./actions";
 
@@ -14,6 +16,7 @@ export type IncidentRow = {
   resolved: boolean;
   resolvedLabel: string;
   resolution: string;
+  files: AttachmentItem[];
 };
 
 const inputClass = "mt-1 w-full rounded bg-slate-900 px-3 py-2 text-white";
@@ -147,6 +150,20 @@ export function IncidentManager({
                     </button>
                   </form>
                 </div>
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-xs text-blue-300">
+                    Documentos e fotos ({i.files.length})
+                  </summary>
+                  <div className="mt-2">
+                    <AttachmentPanel
+                      ownerType="incident"
+                      ownerId={i.id}
+                      items={i.files}
+                      accept="application/pdf,image/jpeg,image/png,image/webp"
+                      hint="PDF, JPG, PNG ou WEBP, até 4 MB. Evite fotos em que pessoas possam ser identificadas."
+                    />
+                  </div>
+                </details>
                 {!i.resolved && (
                   <form action={resolveIncidentAction} className="mt-3 flex flex-wrap gap-2">
                     <input type="hidden" name="id" value={i.id} />

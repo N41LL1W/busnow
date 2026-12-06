@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { lines, lineStops, stops, vehicles } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-guard";
 import { recordAudit } from "@/lib/audit";
+import { purgeOrphanStopPhotos } from "@/lib/attachments";
 import { contrastWithWhite, isHexColor, MIN_CONTRAST } from "@/lib/color";
 import type { FormState } from "../form-state";
 
@@ -131,6 +132,7 @@ export async function deleteLineAction(
       ),
   ]);
 
+  await purgeOrphanStopPhotos();
   revalidatePath("/admin/cadastros");
   await recordAudit(admin, "line.delete", `Linha ${line.code} apagada (${line.name})`);
   return { ok: true };

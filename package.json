@@ -23,10 +23,12 @@
     "check:ingest": "tsx scripts/check-ingest.ts",
     "check:nearest": "tsx scripts/check-nearest.ts",
     "check:fares": "tsx scripts/check-fares.ts",
+    "check:attachments": "tsx scripts/check-attachments.ts",
     "demo:ingest": "tsx scripts/demo-ingest.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
+    "@vercel/blob": "^2.9.0",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "leaflet": "^1.9.4",

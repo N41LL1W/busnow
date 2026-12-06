@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { lines, lineStops, stops } from "@/db/schema";
 import { getCurrentAdmin, requireAdminApi } from "@/lib/auth";
+import { purgeOrphanStopPhotos } from "@/lib/attachments";
 import { recordAudit } from "@/lib/audit";
 
 // Só aceita posições dentro da região de Brodowski (barra erro de clique)
@@ -153,6 +154,7 @@ async function deleteNode(input: Extract<Action, { action: "deleteNode" }>) {
     .limit(1);
   if (stillUsed.length === 0) {
     await db.delete(stops).where(eq(stops.id, row.stopId));
+    await purgeOrphanStopPhotos();
   }
 
   await writeOrder(await currentOrder(row.lineId));

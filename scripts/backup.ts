@@ -18,6 +18,7 @@ async function main() {
     lines: await db.select().from(schema.lines),
     fares: await db.select().from(schema.fares),
     incidents: await db.select().from(schema.incidents),
+    attachments: await db.select().from(schema.attachments),
     stops: await db.select().from(schema.stops),
     lineStops: await db.select().from(schema.lineStops),
     schedules: await db.select().from(schema.schedules),
@@ -49,6 +50,7 @@ async function main() {
   console.log(`Backup gravado em ${file}`);
   console.log("Registros:", counts);
   console.log(`SHA-256: ${sha256}`);
+  console.log("Atenção: o backup guarda só a lista dos arquivos anexados; os arquivos em si ficam no Vercel Blob.");
 }
 
 main().catch((error) => {

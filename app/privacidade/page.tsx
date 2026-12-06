@@ -128,6 +128,26 @@ export default async function PrivacyPage() {
       ),
     },
     {
+      title: "Arquivos enviados pelo painel",
+      body: (
+        <>
+          <p>
+            As pessoas autorizadas podem anexar arquivos: contratos das
+            operadoras e documentos de ocorrências (acessíveis somente por
+            quem está logado no painel) e fotos dos pontos de ônibus, que são
+            exibidas na página pública do ponto.
+          </p>
+          <p>
+            As fotos dos pontos devem mostrar o local, sem pessoas
+            identificáveis. Se você aparece em uma foto e quer a retirada,
+            fale com o responsável pelo serviço e ela será removida. Os
+            arquivos ficam em armazenamento de um provedor de infraestrutura
+            e podem ser apagados pelo painel a qualquer momento.
+          </p>
+        </>
+      ),
+    },
+    {
       title: "Com quem os dados são compartilhados",
       body: (
         <p>

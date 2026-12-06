@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { incidents, lines } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-guard";
 import { recordAudit } from "@/lib/audit";
+import { deleteAttachmentsOf } from "@/lib/attachments";
 import { INCIDENT_KINDS } from "@/lib/incidents";
 import type { FormState } from "../form-state";
 
@@ -81,6 +82,7 @@ export async function deleteIncidentAction(formData: FormData) {
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id) || id <= 0) return;
   await db.delete(incidents).where(eq(incidents.id, id));
+  await deleteAttachmentsOf("incident", id);
   revalidatePath("/admin/ocorrencias");
   await recordAudit(admin, "incident.delete", `Ocorrência #${id} excluída`);
 }

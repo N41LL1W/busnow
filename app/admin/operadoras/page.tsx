@@ -2,6 +2,7 @@ import { asc } from "drizzle-orm";
 import { Suspense } from "react";
 import { db } from "@/db";
 import { lines, operators } from "@/db/schema";
+import { getAttachmentItems } from "@/lib/attachments";
 import { requireAdmin } from "@/lib/admin-guard";
 import { formatCnpj } from "@/lib/cnpj";
 import { brDate } from "@/lib/date-input";
@@ -22,6 +23,7 @@ async function Gate() {
     db.select().from(lines).orderBy(asc(lines.code)),
   ]);
 
+  const files = await getAttachmentItems("operator", operatorRows.map((o) => o.id));
   const today = getSaoPauloDateKey();
   const rows: OperatorRow[] = operatorRows.map((o) => ({
     id: o.id,
@@ -35,6 +37,7 @@ async function Gate() {
     contractEnd: o.contractEnd ?? "",
     notes: o.notes ?? "",
     contractLabel: contractLabel(o.contractStart, o.contractEnd, today),
+    files: files.get(o.id) ?? [],
   }));
 
   const rules: LineRuleRow[] = lineRows.map((line) => ({

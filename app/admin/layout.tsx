@@ -48,6 +48,9 @@ async function AdminBar() {
           <Link href="/admin/ocorrencias" className="text-blue-300">
             Ocorrências
           </Link>
+          <Link href="/admin/fotos" className="text-blue-300">
+            Fotos
+          </Link>
         </>
       )}
       {can(admin.role, "settings.write") && (

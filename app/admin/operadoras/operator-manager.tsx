@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import type { AttachmentItem } from "@/lib/attachments";
+import { AttachmentPanel } from "../anexos/attachment-panel";
 import type { FormState } from "../form-state";
 import { deleteOperatorAction, saveLineRulesAction, saveOperatorAction } from "./actions";
 
@@ -16,6 +18,7 @@ export type OperatorRow = {
   contractEnd: string;
   notes: string;
   contractLabel: string; // texto pronto: "até 31/12/2026" etc.
+  files: AttachmentItem[];
 };
 
 export type LineRuleRow = {
@@ -195,6 +198,16 @@ export function OperatorManager({
                       Excluir
                     </button>
                   </form>
+                </div>
+                <div className="mt-3 rounded bg-slate-900 p-3">
+                  <p className="mb-2 text-sm font-semibold">Contrato (PDF)</p>
+                  <AttachmentPanel
+                    ownerType="operator"
+                    ownerId={operator.id}
+                    items={operator.files}
+                    accept="application/pdf"
+                    hint="Somente PDF, até 4 MB. Visível só para quem está no painel."
+                  />
                 </div>
                 <details className="mt-3">
                   <summary className="cursor-pointer text-sm text-blue-300">Editar dados</summary>

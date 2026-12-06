@@ -18,6 +18,7 @@ export const AUDIT_AREAS = {
   operator: "Operadoras",
   fare: "Tarifas",
   incident: "Ocorrências",
+  attachment: "Arquivos anexados",
 } as const;
 
 export type AuditArea = keyof typeof AUDIT_AREAS;
