@@ -1,8 +1,8 @@
 # Backup e restauração do BusNow
 
 ## O que é salvo
-Linhas, paradas, trajeto, horários, feriados, veículos, configurações do serviço e avisos.
-Não entram administradores, sessões nem senhas (ficam só no banco).
+Linhas, paradas, trajeto, horários, feriados, veículos, configurações do serviço, avisos, operadoras, tarifas, ocorrências e a lista de arquivos anexados.
+Não entram administradores, sessões nem senhas (ficam só no banco), nem o conteúdo dos arquivos anexados (ficam no Vercel Blob: baixe contratos e documentos pelo painel uma vez por mês).
 
 ## Fazer o backup
     npm run backup

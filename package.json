@@ -24,6 +24,7 @@
     "check:nearest": "tsx scripts/check-nearest.ts",
     "check:fares": "tsx scripts/check-fares.ts",
     "check:attachments": "tsx scripts/check-attachments.ts",
+    "demo:seed": "tsx scripts/demo-seed.ts",
     "demo:ingest": "tsx scripts/demo-ingest.ts"
   },
   "dependencies": {
