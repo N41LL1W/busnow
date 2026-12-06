@@ -36,7 +36,7 @@ export function AttachmentPanel({
       const response = await fetch("/api/admin/attachments", { method: "POST", body });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
-        setError(data.error ?? "Não foi possível enviar o arquivo.");
+        setError(data.error ?? `Não foi possível enviar o arquivo (resposta ${response.status}).`);
         return;
       }
       router.refresh();

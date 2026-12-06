@@ -1,3 +1,4 @@
+import { BlobError } from "@vercel/blob";
 import { connection, NextResponse } from "next/server";
 import { requireAdminApi, getCurrentAdmin } from "@/lib/auth";
 import { recordAudit } from "@/lib/audit";
@@ -42,6 +43,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
     console.error("Falha ao enviar arquivo:", error);
-    return NextResponse.json({ error: "Não foi possível guardar o arquivo." }, { status: 500 });
+    // Erro do armazenamento (Blob): a mensagem dele não traz segredos e ajuda a
+    // achar a causa (token errado, loja pública em vez de privada, etc.)
+    if (error instanceof BlobError) {
+      return NextResponse.json(
+        { error: `O armazenamento recusou o envio: ${error.message}` },
+        { status: 502 }
+      );
+    }
+    const detail = error instanceof Error ? error.message : "erro desconhecido";
+    return NextResponse.json(
+      { error: `Não foi possível guardar o arquivo (${detail.slice(0, 160)}).` },
+      { status: 500 }
+    );
   }
 }
