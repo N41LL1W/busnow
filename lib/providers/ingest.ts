@@ -2,6 +2,7 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { livePositions } from "@/db/ingest-schema";
 import { lines, vehicles } from "@/db/schema";
+import { lineInEffect } from "@/lib/queries";
 import type { VehiclePosition } from "@/lib/schemas";
 
 // Posição que não é atualizada há mais que isto some do mapa
@@ -27,6 +28,7 @@ export async function getIngestedPositions(): Promise<VehiclePosition[]> {
       and(
         eq(vehicles.active, true),
         eq(lines.active, true),
+        lineInEffect(),
         gt(livePositions.sentAt, sql`now() - make_interval(secs => ${FRESH_SECONDS})`)
       )
     );

@@ -22,6 +22,7 @@
     "check:csv": "tsx scripts/check-csv.ts",
     "check:ingest": "tsx scripts/check-ingest.ts",
     "check:nearest": "tsx scripts/check-nearest.ts",
+    "check:fares": "tsx scripts/check-fares.ts",
     "demo:ingest": "tsx scripts/demo-ingest.ts"
   },
   "dependencies": {

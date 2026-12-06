@@ -2,7 +2,9 @@ import { asc, desc, eq } from "drizzle-orm";
 import { connection, NextResponse } from "next/server";
 import { db } from "@/db";
 import { auditLog } from "@/db/audit-schema";
-import { lines, lineStops, schedules, stops } from "@/db/schema";
+import { fares, incidents, lines, lineStops, operators, schedules, stops } from "@/db/schema";
+import { FARE_LABELS } from "@/lib/fares-rules";
+import { INCIDENT_KINDS } from "@/lib/incidents";
 import { requireAdminApi, getCurrentAdmin } from "@/lib/auth";
 import { recordAudit } from "@/lib/audit";
 import { toCsv } from "@/lib/csv";
@@ -13,6 +15,9 @@ const KINDS = [
   "linhas",
   "paradas",
   "horarios",
+  "operadoras",
+  "tarifas",
+  "ocorrencias",
   "atividades",
   "relatorio-situacao",
   "uso",
@@ -89,6 +94,64 @@ async function build(kind: Kind): Promise<{ csv: string; count: number }> {
       csv: toCsv(
         ["linha", "tipo_dia", "saida"],
         rows.map((r) => [r.line, r.day, r.time.slice(0, 5)])
+      ),
+    };
+  }
+
+  if (kind === "operadoras") {
+    const rows = await db.select().from(operators).orderBy(asc(operators.name));
+    return {
+      count: rows.length,
+      csv: toCsv(
+        ["nome", "cnpj", "contato", "telefone", "email", "contrato", "inicio_contrato", "fim_contrato", "observacoes"],
+        rows.map((o) => [
+          o.name, o.cnpj ?? "", o.contactName ?? "", o.contactPhone ?? "", o.contactEmail ?? "",
+          o.contractNumber ?? "", o.contractStart ?? "", o.contractEnd ?? "", o.notes ?? "",
+        ])
+      ),
+    };
+  }
+
+  if (kind === "tarifas") {
+    const rows = await db
+      .select({ f: fares, code: lines.code })
+      .from(fares)
+      .leftJoin(lines, eq(fares.lineId, lines.id))
+      .orderBy(asc(fares.startsOn), asc(fares.id));
+    return {
+      count: rows.length,
+      csv: toCsv(
+        ["linha", "tipo", "valor_reais", "inicio", "fim"],
+        rows.map(({ f, code }) => [
+          code ?? "todas",
+          FARE_LABELS[f.kind],
+          (f.amountCents / 100).toFixed(2).replace(".", ","),
+          f.startsOn,
+          f.endsOn ?? "",
+        ])
+      ),
+    };
+  }
+
+  if (kind === "ocorrencias") {
+    const rows = await db
+      .select({ i: incidents, code: lines.code })
+      .from(incidents)
+      .leftJoin(lines, eq(incidents.lineId, lines.id))
+      .orderBy(desc(incidents.occurredAt));
+    return {
+      count: rows.length,
+      csv: toCsv(
+        ["data_hora", "tipo", "linha", "veiculo", "descricao", "resolvida_em", "solucao"],
+        rows.map(({ i, code }) => [
+          dateTime.format(i.occurredAt),
+          INCIDENT_KINDS[i.kind],
+          code ?? "",
+          i.vehicleCode ?? "",
+          i.description,
+          i.resolvedAt ? dateTime.format(i.resolvedAt) : "",
+          i.resolution ?? "",
+        ])
       ),
     };
   }

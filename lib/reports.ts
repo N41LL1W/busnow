@@ -1,7 +1,7 @@
-import { and, asc, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { ingestLog, livePositions } from "@/db/ingest-schema";
-import { holidays, lines, lineStops, schedules, stops, vehicles } from "@/db/schema";
+import { fares, holidays, incidents, lines, operators, lineStops, schedules, stops, vehicles } from "@/db/schema";
 import { notices } from "@/db/settings-schema";
 import { usageDaily } from "@/db/usage-schema";
 import { getSaoPauloDateKey } from "@/lib/time";
@@ -146,6 +146,50 @@ export async function getSituationReport(): Promise<{
     title: "Mensagens da integração rejeitadas",
     help: "Veja em Integração o motivo; corrigindo a causa, use Reprocessar.",
     items: rejected.total > 0 ? [`${rejected.total} mensagens rejeitadas`] : [],
+  });
+
+  // Tarifas, contratos e ocorrências (rodada 6)
+  const todaySql = sql`(now() at time zone 'America/Sao_Paulo')::date`;
+  const [fareRows, operatorRows, openIncidents] = await Promise.all([
+    db
+      .select({ lineId: fares.lineId })
+      .from(fares)
+      .where(and(sql`${fares.startsOn} <= ${todaySql}`, or(isNull(fares.endsOn), sql`${fares.endsOn} >= ${todaySql}`))),
+    db.select().from(operators),
+    db
+      .select()
+      .from(incidents)
+      .where(and(isNull(incidents.resolvedAt), sql`${incidents.occurredAt} < now() - interval '7 days'`)),
+  ]);
+  const hasGlobalFare = fareRows.some((f) => f.lineId === null);
+  const fareLineIds = new Set(fareRows.map((f) => f.lineId));
+  checks.push({
+    key: "linhas-sem-tarifa",
+    title: "Linhas sem tarifa em vigor",
+    help: "Cadastre a tarifa em Tarifas (para uma linha ou para todas).",
+    items: hasGlobalFare
+      ? []
+      : activeLines.filter((l) => !fareLineIds.has(l.id)).map((l) => `${l.code} · ${l.name}`),
+  });
+
+  const today = getSaoPauloDateKey();
+  const limitDate = new Date(`${today}T12:00:00-03:00`);
+  limitDate.setDate(limitDate.getDate() + 60);
+  const limit = limitDate.toISOString().slice(0, 10);
+  checks.push({
+    key: "contratos",
+    title: "Contratos vencidos ou vencendo em 60 dias",
+    help: "Renove o contrato e atualize a data em Operadoras.",
+    items: operatorRows
+      .filter((o) => o.contractEnd && o.contractEnd <= limit)
+      .map((o) => `${o.name}: ${o.contractEnd! < today ? "vencido" : "vence"} em ${o.contractEnd!.split("-").reverse().join("/")}`),
+  });
+
+  checks.push({
+    key: "ocorrencias-abertas",
+    title: "Ocorrências abertas há mais de 7 dias",
+    help: "Registre a solução em Ocorrências ou verifique com a operadora.",
+    items: openIncidents.map((i) => `#${i.id} · ${i.description.slice(0, 70)}`),
   });
 
   return { generatedAt: new Date(), checks };

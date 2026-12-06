@@ -14,7 +14,10 @@ async function main() {
   const settings = await import("../db/settings-schema");
 
   const tables = {
+    operators: await db.select().from(schema.operators),
     lines: await db.select().from(schema.lines),
+    fares: await db.select().from(schema.fares),
+    incidents: await db.select().from(schema.incidents),
     stops: await db.select().from(schema.stops),
     lineStops: await db.select().from(schema.lineStops),
     schedules: await db.select().from(schema.schedules),

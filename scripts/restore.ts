@@ -51,25 +51,35 @@ async function main() {
   const schema = await import("../db/schema");
   const settings = await import("../db/settings-schema");
   const d = backup.data;
+  // Backups antigos (antes da rodada 6) não têm estas tabelas
+  d.operators ??= [];
+  d.fares ??= [];
+  d.incidents ??= [];
 
   // Tudo ou nada: apaga (filhos antes dos pais) e regrava na ordem inversa.
   // Os ids originais são mantidos, então as ligações continuam certas.
   // Linhas de lines_stops/schedules/vehicles dependem de lines e stops.
   await db.batch([
+    db.delete(schema.incidents),
+    db.delete(schema.fares),
     db.delete(schema.lineStops),
     db.delete(schema.schedules),
     db.delete(schema.vehicles),
     db.delete(schema.holidays),
     db.delete(schema.stops),
     db.delete(schema.lines),
+    db.delete(schema.operators),
     db.delete(settings.notices),
     db.delete(settings.siteSettings),
+    ...(d.operators.length ? [db.insert(schema.operators).values(reviveDates(d.operators))] : []),
     ...(d.lines.length ? [db.insert(schema.lines).values(reviveDates(d.lines))] : []),
     ...(d.stops.length ? [db.insert(schema.stops).values(reviveDates(d.stops))] : []),
     ...(d.lineStops.length ? [db.insert(schema.lineStops).values(d.lineStops)] : []),
     ...(d.schedules.length ? [db.insert(schema.schedules).values(d.schedules)] : []),
     ...(d.holidays.length ? [db.insert(schema.holidays).values(d.holidays)] : []),
     ...(d.vehicles.length ? [db.insert(schema.vehicles).values(d.vehicles)] : []),
+    ...(d.fares.length ? [db.insert(schema.fares).values(reviveDates(d.fares))] : []),
+    ...(d.incidents.length ? [db.insert(schema.incidents).values(reviveDates(d.incidents))] : []),
     ...(d.siteSettings.length
       ? [db.insert(settings.siteSettings).values(reviveDates(d.siteSettings))]
       : []),
@@ -79,6 +89,9 @@ async function main() {
   // Como regravamos com os ids originais, o contador automático de cada
   // tabela precisa ser reposicionado, senão o próximo cadastro repetiria um id.
   for (const table of [
+    "operators",
+    "fares",
+    "incidents",
     "lines",
     "stops",
     "line_stops",

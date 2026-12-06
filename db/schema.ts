@@ -21,6 +21,21 @@ export const dayType = pgEnum("day_type", ["weekday", "saturday", "sunday"]);
 //   waypoint = "curva": ponto invisível ao público, só para desenhar o caminho
 export const stopKind = pgEnum("stop_kind", ["stop", "waypoint"]);
 
+// Operadoras (empresa que opera as linhas) e dados do contrato
+export const operators = pgTable("operators", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  cnpj: text("cnpj"), // só dígitos (14)
+  contactName: text("contact_name"),
+  contactPhone: text("contact_phone"),
+  contactEmail: text("contact_email"),
+  contractNumber: text("contract_number"),
+  contractStart: date("contract_start", { mode: "string" }),
+  contractEnd: date("contract_end", { mode: "string" }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 // Linhas (ex.: Circular 1)
 export const lines = pgTable("lines", {
   id: serial("id").primaryKey(),
@@ -37,6 +52,13 @@ export const lines = pgTable("lines", {
   // "Impressão digital" dos pontos usados para gerar o traçado. Se os pontos
   // mudarem depois, ela deixa de bater e o painel avisa que está desatualizado.
   geometryHash: text("geometry_hash"),
+  // Quem opera a linha e em que período ela vale (vazio = sem limite).
+  // Fora da vigência a linha não aparece para o passageiro.
+  operatorId: integer("operator_id").references(() => operators.id, {
+    onDelete: "set null",
+  }),
+  startsOn: date("starts_on", { mode: "string" }),
+  endsOn: date("ends_on", { mode: "string" }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -100,6 +122,42 @@ export const vehicles = pgTable("vehicles", {
     onDelete: "set null",
   }),
   active: boolean("active").notNull().default(true),
+});
+
+// Tarifas com vigência. lineId vazio = vale para todas as linhas.
+// Valor em centavos (evita erro de arredondamento com decimais).
+export const fareKind = pgEnum("fare_kind", ["full", "student", "senior"]);
+
+export const fares = pgTable("fares", {
+  id: serial("id").primaryKey(),
+  lineId: integer("line_id").references(() => lines.id, { onDelete: "cascade" }),
+  kind: fareKind("kind").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  startsOn: date("starts_on", { mode: "string" }).notNull(),
+  endsOn: date("ends_on", { mode: "string" }), // vazio = sem data de fim
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Ocorrências do serviço: desvio, quebra, atraso etc.
+export const incidentKind = pgEnum("incident_kind", [
+  "detour",
+  "breakdown",
+  "delay",
+  "accident",
+  "other",
+]);
+
+export const incidents = pgTable("incidents", {
+  id: serial("id").primaryKey(),
+  occurredAt: timestamp("occurred_at").notNull(),
+  kind: incidentKind("kind").notNull(),
+  lineId: integer("line_id").references(() => lines.id, { onDelete: "set null" }),
+  vehicleCode: text("vehicle_code"), // identificador do veículo, texto livre
+  description: text("description").notNull(),
+  resolvedAt: timestamp("resolved_at"),
+  resolution: text("resolution"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
 // Relações (permitem consultas encadeadas depois)

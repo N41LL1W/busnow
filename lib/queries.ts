@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { lines, lineStops, schedules, stops } from "@/db/schema";
 import type { Point } from "@/lib/geo";
@@ -33,7 +33,14 @@ export type LineWithStops = {
   tripMinutes?: number | null;
 };
 
-// Linhas ativas com seus pontos, na ordem (sentido ida)
+// Linha dentro da vigência (início e fim opcionais), pela data de hoje em
+// São Paulo. Fora dela, a linha some para o passageiro.
+export function lineInEffect() {
+  return sql`(${lines.startsOn} is null or ${lines.startsOn} <= (now() at time zone 'America/Sao_Paulo')::date)
+    and (${lines.endsOn} is null or ${lines.endsOn} >= (now() at time zone 'America/Sao_Paulo')::date)`;
+}
+
+// Linhas ativas (e dentro da vigência) com seus pontos, na ordem (sentido ida)
 export async function getLinesWithStops(): Promise<LineWithStops[]> {
   const rows = await db
     .select({
@@ -54,7 +61,7 @@ export async function getLinesWithStops(): Promise<LineWithStops[]> {
     .from(lineStops)
     .innerJoin(lines, eq(lineStops.lineId, lines.id))
     .innerJoin(stops, eq(lineStops.stopId, stops.id))
-    .where(and(eq(lines.active, true), eq(lineStops.direction, 0)))
+    .where(and(eq(lines.active, true), lineInEffect(), eq(lineStops.direction, 0)))
     .orderBy(asc(lines.id), asc(lineStops.position), asc(lineStops.id));
 
   type Entry = LineWithStops & { path: Point[] };
