@@ -36,6 +36,8 @@ export async function loginAction(
     };
   }
 
+  if (admin === "two-factor") redirect("/admin/login/verificacao");
+
   await recordAudit(admin, "access.login", "Entrou no painel");
   redirect(landingPath(admin.role));
 }

@@ -11,6 +11,7 @@ const USAGE = `Uso:
   npm run admin -- create <email> <nome>      (nasce como administrador)
   npm run admin -- role <email> <admin|editor|auditor>
   npm run admin -- reset <email>
+  npm run admin -- reset2fa <email>           (desliga a verificação em duas etapas de quem perdeu o aparelho)
   npm run admin -- disable <email>
   npm run admin -- enable <email>`;
 
@@ -51,7 +52,7 @@ async function main() {
     if (rows.length === 0) console.log("Nenhum administrador cadastrado.");
     for (const row of rows) {
       console.log(
-        `${row.active ? "ativo  " : "INATIVO"}  ${row.email}  (${row.name})  perfil: ${ROLES[row.role]}  último acesso: ${
+        `${row.active ? "ativo  " : "INATIVO"}  ${row.email}  (${row.name})  perfil: ${ROLES[row.role]}  2FA: ${row.totpEnabledAt ? "sim" : "não"}  último acesso: ${
           row.lastLoginAt ? row.lastLoginAt.toISOString() : "nunca"
         }`
       );
@@ -136,6 +137,16 @@ async function main() {
 
     console.log(`Nova senha temporária de ${email}: ${password}`);
     console.log("Todos os acessos anteriores dessa pessoa foram encerrados.");
+  } else if (command === "reset2fa") {
+    const { adminRecoveryCodes } = await import("../db/auth-schema");
+    await db
+      .update(admins)
+      .set({ totpSecret: null, totpEnabledAt: null, totpLastStep: null })
+      .where(eq(admins.id, existing.id));
+    await db.delete(adminRecoveryCodes).where(eq(adminRecoveryCodes.adminId, existing.id));
+    await db.delete(adminSessions).where(eq(adminSessions.adminId, existing.id));
+    console.log(`Verificação em duas etapas de ${email} desligada e acessos encerrados.`);
+    console.log("A pessoa entra só com a senha e pode ativar a verificação de novo em Segurança.");
   } else if (command === "disable") {
     await db.update(admins).set({ active: false }).where(eq(admins.id, existing.id));
     await db.delete(adminSessions).where(eq(adminSessions.adminId, existing.id));

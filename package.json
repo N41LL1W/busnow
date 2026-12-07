@@ -26,6 +26,7 @@
     "check:attachments": "tsx scripts/check-attachments.ts",
     "check:blob": "tsx scripts/check-blob.ts",
     "demo:seed": "tsx scripts/demo-seed.ts",
+    "check:totp": "tsx scripts/check-totp.ts",
     "demo:ingest": "tsx scripts/demo-ingest.ts"
   },
   "dependencies": {

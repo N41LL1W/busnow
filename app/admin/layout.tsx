@@ -85,6 +85,9 @@ async function AdminBar() {
       <Link href="/admin/senha" className="text-blue-300">
         Senha
       </Link>
+      <Link href="/admin/seguranca" className="text-blue-300">
+        Segurança
+      </Link>
       <Link href="/" target="_blank" className="text-blue-300">
         Ver o app
       </Link>

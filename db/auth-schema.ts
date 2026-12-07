@@ -28,6 +28,13 @@ export const admins = pgTable("admins", {
   failedAttempts: integer("failed_attempts").notNull().default(0),
   lockedUntil: timestamp("locked_until"),
   lastLoginAt: timestamp("last_login_at"),
+  // Verificação em duas etapas (aplicativo autenticador, TOTP).
+  // totpSecret = segredo CIFRADO (nunca em texto aberto). Enquanto
+  // totpEnabledAt estiver vazio, a configuração ainda não foi confirmada.
+  totpSecret: text("totp_secret"),
+  totpEnabledAt: timestamp("totp_enabled_at"),
+  // Último intervalo de 30 s já usado: impede reutilizar o mesmo código
+  totpLastStep: integer("totp_last_step"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -39,6 +46,30 @@ export const adminSessions = pgTable("admin_sessions", {
     .notNull()
     .references(() => admins.id, { onDelete: "cascade" }),
   tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Códigos de recuperação (uso único) para quem perder o aparelho.
+// Guardamos só a impressão de cada código.
+export const adminRecoveryCodes = pgTable("admin_recovery_codes", {
+  id: serial("id").primaryKey(),
+  adminId: integer("admin_id")
+    .notNull()
+    .references(() => admins.id, { onDelete: "cascade" }),
+  codeHash: text("code_hash").notNull(),
+  usedAt: timestamp("used_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Entre a senha certa e o código da segunda etapa: um "desafio" curto (5 min)
+export const adminLoginChallenges = pgTable("admin_login_challenges", {
+  id: serial("id").primaryKey(),
+  adminId: integer("admin_id")
+    .notNull()
+    .references(() => admins.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  attempts: integer("attempts").notNull().default(0),
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

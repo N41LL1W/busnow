@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { adminSessions, admins } from "@/db/auth-schema";
 import { can, type Permission, type Role } from "@/lib/permissions";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { createChallenge } from "@/lib/two-factor";
 
 const SESSION_COOKIE = "busnow_session";
 const SESSION_DAYS = 7;
@@ -97,13 +98,19 @@ export const getCurrentAdmin = cache(async (): Promise<AdminUser | null> => {
   return row ?? null;
 });
 
+// Última etapa do acesso: marca o horário e abre a sessão
+export async function completeLogin(adminId: number) {
+  await db.update(admins).set({ lastLoginAt: new Date() }).where(eq(admins.id, adminId));
+  await createSession(adminId);
+}
+
 // Tenta entrar. Devolve o administrador, ou null para QUALQUER falha
 // (e-mail inexistente, senha errada, conta desativada ou bloqueada):
 // quem erra nunca fica sabendo qual foi o motivo.
 export async function attemptLogin(
   emailInput: string,
   password: string
-): Promise<AdminUser | null> {
+): Promise<AdminUser | "two-factor" | null> {
   const email = emailInput.trim().toLowerCase();
   const [admin] = await db
     .select()
@@ -135,10 +142,16 @@ export async function attemptLogin(
 
   await db
     .update(admins)
-    .set({ failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date() })
+    .set({ failedAttempts: 0, lockedUntil: null })
     .where(eq(admins.id, admin.id));
 
-  await createSession(admin.id);
+  // Com verificação em duas etapas: a senha certa só abre a segunda tela
+  if (admin.totpEnabledAt) {
+    await createChallenge(admin.id);
+    return "two-factor";
+  }
+
+  await completeLogin(admin.id);
   return {
     id: admin.id,
     email: admin.email,
