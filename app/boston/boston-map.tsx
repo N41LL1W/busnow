@@ -181,12 +181,20 @@ export function BostonMap() {
       routes.find((route) => route.id === routeId)?.color ?? "#2563eb";
     const bounds = L.latLngBounds([]);
 
+    // O trajeto é só desenho: não captura cliques, para nunca cobrir um ponto
     for (const shape of detail.shapes) {
-      const line = L.polyline(shape, { color, weight: 5, opacity: 0.7 }).addTo(
-        layer,
-      );
+      const line = L.polyline(shape, {
+        color,
+        weight: 5,
+        opacity: 0.7,
+        interactive: false,
+      }).addTo(layer);
       bounds.extend(line.getBounds());
     }
+
+    // Pontos em uma camada própria, sempre acima do trajeto
+    if (!map.getPane("stops")) map.createPane("stops").style.zIndex = "450";
+    const stopRenderer = L.svg({ pane: "stops" });
     for (const stop of detail.stops) {
       const box = document.createElement("div");
       const title = document.createElement("strong");
@@ -194,13 +202,17 @@ export function BostonMap() {
       const arrivals = document.createElement("div");
       box.append(title, arrivals);
       const marker = L.circleMarker([stop.latitude, stop.longitude], {
-        radius: 5,
+        renderer: stopRenderer,
+        radius: 8,
         color: "#ffffff",
         weight: 2,
         fillColor: color,
         fillOpacity: 1,
+        interactive: true,
+        bubblingMouseEvents: false,
       })
         .bindPopup(box)
+        .bindTooltip(stop.name, { direction: "top", offset: [0, -6] })
         .addTo(layer);
       marker.on("popupopen", () => void showArrivals(stop.id, arrivals));
       bounds.extend([stop.latitude, stop.longitude]);
