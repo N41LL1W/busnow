@@ -72,6 +72,11 @@ async function AdminBar() {
           Integração
         </Link>
       )}
+      {can(admin.role, "settings.write") && (
+        <Link href="/admin/fontes-externas" className="text-blue-300">
+          Fonte externa
+        </Link>
+      )}
       {can(admin.role, "audit.view") && (
         <Link href="/admin/auditoria" className="text-blue-300">
           Atividades

@@ -51,3 +51,13 @@ Adaptador de teste que lê a API V3 da MBTA e envia ao BusNow. Não substitui o 
 5. Teste automático do conversor (sem rede): `npm run check:mbta`.
 
 Conversões: `speed` (m/s) vira km/h; `bearing` vira `heading`; `messageId` = `mbta-<id>-<updated_at>`, então reenviar a mesma leitura não duplica. Uso dos dados da MBTA: ver o contrato MassDOT Developers License Agreement.
+
+## Página /boston e tela "Fonte externa" — Rodada 10
+Para ver ônibus reais ao vivo dentro do BusNow, sem mexer no mapa de Brodowski (que segue com o simulador):
+
+- **Página pública `/boston`:** mapa de Boston com os ônibus reais da MBTA, atualizado a cada 15 s. É só demonstração e não grava nada no banco.
+- **Painel > Fonte externa** (perfil administrador): endereço da API, filtro de linhas, quantidade de ônibus e chave da API (guardada criptografada; exige `TOTP_ENCRYPTION_KEY`). O botão **Testar agora** mostra os ônibus recebidos sem salvar. Sem nada salvo, vale a configuração padrão da MBTA.
+- **Segurança:** o servidor só acessa endereços https públicos (sem IP, localhost, usuário/senha ou porta), não segue redirecionamentos, espera no máximo 8 s e lê no máximo 2 MB. A API pública tem cache de 10 s para não sobrecarregar a fonte.
+- **Limite:** o formato aceito é o da API V3 da MBTA. Para alimentar o mapa real de Brodowski a partir de uma API que só permite consulta, será preciso um agendador no servidor; isso fica para o caso real.
+- Teste automático (sem rede): `npm run check:external`.
+- Migration nova: `npm run db:migrate:ws` (tabela `external_sources`).

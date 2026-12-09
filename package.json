@@ -29,6 +29,7 @@
     "check:totp": "tsx scripts/check-totp.ts",
     "demo:mbta": "tsx scripts/demo-mbta.ts",
     "check:mbta": "tsx scripts/check-mbta.ts",
+    "check:external": "tsx scripts/check-external.ts",
     "demo:ingest": "tsx scripts/demo-ingest.ts"
   },
   "dependencies": {
