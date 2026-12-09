@@ -27,6 +27,8 @@
     "check:blob": "tsx scripts/check-blob.ts",
     "demo:seed": "tsx scripts/demo-seed.ts",
     "check:totp": "tsx scripts/check-totp.ts",
+    "demo:mbta": "tsx scripts/demo-mbta.ts",
+    "check:mbta": "tsx scripts/check-mbta.ts",
     "demo:ingest": "tsx scripts/demo-ingest.ts"
   },
   "dependencies": {

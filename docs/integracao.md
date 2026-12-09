@@ -40,3 +40,14 @@ Mensagens rejeitadas ficam no log com o conteúdo original e o motivo. Corrigida
 
 ## Retenção
 Log: 30 dias; identificadores aceitos: 3 dias (botão **Limpar registros antigos**).
+
+## Teste com posições reais de ônibus (MBTA, Boston) — Rodada 9
+Adaptador de teste que lê a API V3 da MBTA e envia ao BusNow. Não substitui o simulador de Brodowski; é um segundo caminho para provar o fluxo com dados reais e em movimento.
+
+1. `INGEST_API_KEY` no `.env.local` e `BUS_PROVIDER=ingest` (o simulador volta com `BUS_PROVIDER=simulator`).
+2. `npm run demo:mbta -- --list` mostra os identificadores (ex.: `MBTA-y1234`). Cadastre cada um em Cadastros como veículo, com esse identificador externo, ligado a uma linha.
+3. `npm run demo:mbta -- --brodowski` lê a cada 15 s e envia. Sem `--brodowski` as posições ficam em Boston e não aparecem no mapa de Brodowski; com a opção, o centro de Boston é levado para o centro de Brodowski e as distâncias são reduzidas, ficando os ônibus a poucos km (só simulação, nunca use em produção). A linha precisa ter pontos de parada cadastrados em Painel > Linhas para aparecer na tela inicial.
+4. Opções: `--once`, `--limit N`, `--route 1,66`, `--interval S`, `--prefix TXT`, `--base URL`. `MBTA_API_KEY` (opcional, gratuita) eleva o limite de consultas.
+5. Teste automático do conversor (sem rede): `npm run check:mbta`.
+
+Conversões: `speed` (m/s) vira km/h; `bearing` vira `heading`; `messageId` = `mbta-<id>-<updated_at>`, então reenviar a mesma leitura não duplica. Uso dos dados da MBTA: ver o contrato MassDOT Developers License Agreement.
