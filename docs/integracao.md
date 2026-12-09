@@ -61,3 +61,9 @@ Para ver ônibus reais ao vivo dentro do BusNow, sem mexer no mapa de Brodowski 
 - **Limite:** o formato aceito é o da API V3 da MBTA. Para alimentar o mapa real de Brodowski a partir de uma API que só permite consulta, será preciso um agendador no servidor; isso fica para o caso real.
 - Teste automático (sem rede): `npm run check:external`.
 - Migration nova: `npm run db:migrate:ws` (tabela `external_sources`).
+
+### Rodada 11: linhas, trajeto, pontos e previsões em /boston
+- Na página `/boston`, o seletor **Linha** mostra só as linhas de ônibus da fonte; ao escolher uma, o mapa desenha o trajeto e os pontos e passa a mostrar só os ônibus dela. Tocar num ponto mostra as próximas chegadas.
+- Consultas usadas na API V3 da MBTA: `/vehicles`, `/routes`, `/shapes`, `/stops` e `/predictions`. Cada resposta é validada e guardada em cache (linhas 1 h, trajeto e pontos 10 min, ônibus 10 s, previsão 15 s).
+- Se a fonte não devolver o desenho do trajeto, a página avisa e mostra só os pontos.
+- Sem migration nem variável nova.

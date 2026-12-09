@@ -162,3 +162,173 @@ export function normalizeMbtaVehicles(
   }
   return out;
 }
+
+// ---------- Rotas, pontos, trajetos e previsões (API V3 da MBTA) ----------
+
+// Identificadores que vêm da tela (rota, ponto): só caracteres seguros
+export function isSafeId(value: string): boolean {
+  return /^[A-Za-z0-9_.:-]{1,40}$/.test(value);
+}
+
+type JsonItem = {
+  id?: unknown;
+  attributes?: Record<string, unknown>;
+  relationships?: Record<
+    string,
+    { data?: { id?: unknown } | null } | undefined
+  >;
+};
+
+function items(payload: unknown): JsonItem[] {
+  const data = (payload as { data?: unknown } | null)?.data;
+  return Array.isArray(data) ? (data as JsonItem[]) : [];
+}
+
+const str = (value: unknown, max: number) =>
+  typeof value === "string" ? value.slice(0, max) : "";
+
+export type RouteInfo = {
+  id: string;
+  shortName: string;
+  longName: string;
+  color: string;
+};
+
+// Só linhas de ônibus (type 3), em ordem natural (1, 2, 10, 66...)
+export function normalizeMbtaRoutes(payload: unknown): RouteInfo[] {
+  const out: RouteInfo[] = [];
+  for (const item of items(payload)) {
+    const a = item.attributes;
+    if (typeof item.id !== "string" || !isSafeId(item.id) || !a || a.type !== 3)
+      continue;
+    const color = str(a.color, 6);
+    out.push({
+      id: item.id,
+      shortName: str(a.short_name, 20),
+      longName: str(a.long_name, 80),
+      color: /^[0-9A-Fa-f]{6}$/.test(color) ? `#${color}` : "#2563eb",
+    });
+  }
+  return out.sort((x, y) =>
+    (x.shortName || x.id).localeCompare(y.shortName || y.id, "en", {
+      numeric: true,
+    }),
+  );
+}
+
+export type StopInfo = {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+};
+
+export function normalizeMbtaStops(payload: unknown, limit = 300): StopInfo[] {
+  const out: StopInfo[] = [];
+  for (const item of items(payload)) {
+    if (out.length >= limit) break;
+    const a = item.attributes;
+    if (typeof item.id !== "string" || !isSafeId(item.id) || !a) continue;
+    if (!isNum(a.latitude) || !isNum(a.longitude)) continue;
+    if (Math.abs(a.latitude) > 90 || Math.abs(a.longitude) > 180) continue;
+    out.push({
+      id: item.id,
+      name: str(a.name, 80) || item.id,
+      latitude: a.latitude,
+      longitude: a.longitude,
+    });
+  }
+  return out;
+}
+
+// Decodifica o formato "encoded polyline" do Google (5 casas decimais)
+export function decodePolyline(
+  encoded: string,
+  maxPoints = 5000,
+): [number, number][] {
+  const points: [number, number][] = [];
+  let index = 0;
+  let lat = 0;
+  let lon = 0;
+  const readValue = (): number | null => {
+    let result = 0;
+    let shift = 0;
+    let byte: number;
+    do {
+      if (index >= encoded.length) return null;
+      byte = encoded.charCodeAt(index++) - 63;
+      if (byte < 0 || byte > 63) return null;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20 && shift < 35);
+    return result & 1 ? ~(result >> 1) : result >> 1;
+  };
+  while (index < encoded.length && points.length < maxPoints) {
+    const dLat = readValue();
+    const dLon = readValue();
+    if (dLat === null || dLon === null) break;
+    lat += dLat;
+    lon += dLon;
+    points.push([lat / 1e5, lon / 1e5]);
+  }
+  return points;
+}
+
+// Desenhos dos trajetos (campo polyline). Sem o campo, devolve lista vazia.
+export function normalizeMbtaShapes(
+  payload: unknown,
+  maxShapes = 4,
+): [number, number][][] {
+  const out: [number, number][][] = [];
+  for (const item of items(payload)) {
+    if (out.length >= maxShapes) break;
+    const polyline = item.attributes?.polyline;
+    if (typeof polyline !== "string" || polyline.length > 200_000) continue;
+    const points = decodePolyline(polyline);
+    const valid = points.every(
+      ([la, lo]) => Math.abs(la) <= 90 && Math.abs(lo) <= 180,
+    );
+    if (points.length >= 2 && valid) out.push(points);
+  }
+  return out;
+}
+
+export type ArrivalInfo = {
+  routeId: string | null;
+  directionId: number | null;
+  time: string;
+  minutes: number;
+  status: string | null;
+};
+
+// Previsões de chegada de um ponto, as mais próximas primeiro
+export function normalizeMbtaPredictions(
+  payload: unknown,
+  now: Date,
+  limit = 6,
+): ArrivalInfo[] {
+  const out: ArrivalInfo[] = [];
+  for (const item of items(payload)) {
+    const a = item.attributes;
+    if (!a) continue;
+    const raw =
+      typeof a.arrival_time === "string"
+        ? a.arrival_time
+        : typeof a.departure_time === "string"
+          ? a.departure_time
+          : null;
+    const when = raw ? new Date(raw) : null;
+    if (!when || Number.isNaN(when.getTime())) continue;
+    const minutes = Math.round((when.getTime() - now.getTime()) / 60_000);
+    if (minutes < -1 || minutes > 24 * 60) continue;
+    const routeId = item.relationships?.route?.data?.id;
+    out.push({
+      routeId: typeof routeId === "string" ? routeId.slice(0, 40) : null,
+      directionId: isNum(a.direction_id) ? a.direction_id : null,
+      time: when.toISOString(),
+      minutes: Math.max(0, minutes),
+      status: typeof a.status === "string" ? a.status.slice(0, 60) : null,
+    });
+  }
+  return out.sort((x, y) => x.time.localeCompare(y.time)).slice(0, limit);
+}

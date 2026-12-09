@@ -1,22 +1,17 @@
 import { connection, NextResponse } from "next/server";
+import { cached } from "@/lib/external-cache";
 import {
   fetchExternalVehicles,
   readSavedApiKey,
   readSource,
 } from "@/lib/external-source";
-import type { ExternalVehicle } from "@/lib/external-source-rules";
+import { parseRouteFilter } from "@/lib/external-source-rules";
 
 // Posições reais da fonte externa (padrão: MBTA, Boston), só para demonstração.
 // Nada aqui é gravado no banco nem aparece no mapa de Brodowski.
-// Cache de 10 s na memória: muitas pessoas na página não multiplicam as
-// consultas à API de fora.
-const CACHE_MS = 10_000;
-let cache: {
-  at: number;
-  body: { source: string; fetchedAt: string; vehicles: ExternalVehicle[] };
-} | null = null;
-
-export async function GET() {
+// Cache de 10 s: muitas pessoas na página não multiplicam as consultas.
+// Opcional: ?route=66 mostra só os ônibus dessa linha.
+export async function GET(request: Request) {
   await connection();
 
   const source = await readSource();
@@ -27,22 +22,33 @@ export async function GET() {
     );
   }
 
-  if (cache && Date.now() - cache.at < CACHE_MS) {
-    return NextResponse.json(cache.body, {
-      headers: { "Cache-Control": "no-store" },
-    });
-  }
+  const requested = new URL(request.url).searchParams.get("route") ?? "";
+  const parsed = parseRouteFilter(requested);
+  if (!parsed.ok)
+    return NextResponse.json({ error: "Linha inválida." }, { status: 400 });
+  const routeFilter =
+    parsed.routes.length > 0
+      ? parsed.routes.slice(0, 1).join(",")
+      : source.routeFilter;
 
-  const result = await fetchExternalVehicles(source, await readSavedApiKey());
-  if (!result.ok) {
+  const result = await cached(
+    `veiculos:${source.baseUrl}:${routeFilter}:${source.vehicleLimit}`,
+    10_000,
+    async () =>
+      fetchExternalVehicles(
+        { ...source, routeFilter },
+        await readSavedApiKey(),
+      ),
+  );
+  if (!result.ok)
     return NextResponse.json({ error: result.error }, { status: 502 });
-  }
 
-  const body = {
-    source: source.name,
-    fetchedAt: result.fetchedAt,
-    vehicles: result.vehicles,
-  };
-  cache = { at: Date.now(), body };
-  return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(
+    {
+      source: source.name,
+      fetchedAt: result.fetchedAt,
+      vehicles: result.vehicles,
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
