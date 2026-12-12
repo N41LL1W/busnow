@@ -11,7 +11,7 @@ export async function NoticeBanner() {
         <p
           key={notice.id}
           role={notice.severity === "critical" ? "alert" : "status"}
-          className={`notice notice-${notice.severity} rounded-xl px-4 py-3 text-sm`}
+          className={`notice notice-${notice.severity} rounded-[var(--r-ctl)] px-4 py-3 text-sm`}
         >
           {notice.message}
         </p>

@@ -57,7 +57,7 @@ async function Gate() {
             <p className="text-lg font-bold">{item.name}</p>
             <p className="text-xs">Linhas: {item.codes.join(", ")}</p>
             <div
-              className="mx-auto mt-2 w-55"
+              className="mx-auto mt-2 w-[220px]"
               // SVG gerado por nós mesmos a partir de uma URL nossa: sem conteúdo de terceiros
               dangerouslySetInnerHTML={{ __html: item.svg }}
               role="img"
@@ -74,7 +74,7 @@ async function Gate() {
 
 export default function QrCodesPage() {
   return (
-    <main className="min-h-screen bg-slate-900 p-4 pb-28 text-white sm:p-8 print:bg-white print:p-0">
+    <main className="min-h-screen bg-slate-900 p-4 pb-12 text-white sm:p-8 print:bg-white print:p-0">
       <div className="mx-auto max-w-4xl">
         <h1 className="text-2xl font-bold print:hidden">QR Codes das paradas</h1>
         <Suspense

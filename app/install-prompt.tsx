@@ -53,7 +53,7 @@ export function InstallPrompt() {
   if (dismissed || (!installEvent && !showIosHint)) return null;
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4 text-sm">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-card)] border border-line bg-card p-4 text-sm">
       {installEvent ? (
         <>
           <span>Instale o app na tela inicial: abre mais rápido e funciona como um aplicativo.</span>

@@ -32,10 +32,7 @@ export default async function AboutPage() {
     contacts.push({
       label: "E-mail",
       content: (
-        <a
-          href={`mailto:${settings.contactEmail}`}
-          className="font-medium text-brand-ink underline"
-        >
+        <a href={`mailto:${settings.contactEmail}`} className="font-medium text-brand-ink underline">
           {settings.contactEmail}
         </a>
       ),
@@ -84,7 +81,7 @@ export default async function AboutPage() {
         </div>
 
         {contacts.length > 0 && (
-          <section className="mt-8 rounded-2xl border border-line bg-card p-5">
+          <section className="mt-8 rounded-[var(--r-card)] border border-line bg-card p-5">
             <h2 className="mb-3 text-lg font-bold">Contato</h2>
             <dl className="space-y-3 text-sm">
               {contacts.map((contact) => (

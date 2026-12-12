@@ -274,7 +274,7 @@ export function BostonMap() {
         <select
           value={routeId}
           onChange={(event) => setRouteId(event.target.value)}
-          className="mt-1 block w-full rounded border border-line bg-card px-3 py-2 text-ink sm:w-96"
+          className="ui-card mt-1 block min-h-12 w-full px-3 text-base text-ink sm:w-96"
         >
           <option value="">Todas as linhas (amostra de ônibus)</option>
           {routes.map((route) => (
@@ -288,7 +288,7 @@ export function BostonMap() {
       {detailNote && <p className="mt-2 text-xs text-muted">{detailNote}</p>}
       <div
         ref={containerRef}
-        className="mt-2 h-[60dvh] min-h-80 w-full rounded-2xl"
+        className="ui-card mt-2 h-[60dvh] min-h-80 w-full overflow-hidden"
       />
       <p role="status" className="mt-2 text-xs text-muted">
         {error

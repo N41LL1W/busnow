@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { contrastWithWhite, MIN_CONTRAST } from "@/lib/color";
-import type { SiteSettings } from "@/lib/settings";
+import type { LayoutStyle, SiteSettings } from "@/lib/settings";
 import type { FormState } from "../form-state";
 import { saveSettingsAction } from "./actions";
 
@@ -36,6 +36,9 @@ export function AppearanceForm({ settings }: { settings: SiteSettings }) {
   const [serviceName, setServiceName] = useState(settings.serviceName);
   const [tagline, setTagline] = useState(settings.tagline);
   const [color, setColor] = useState(settings.primaryColor);
+  const [layoutStyle, setLayoutStyle] = useState<LayoutStyle>(
+    settings.layoutStyle,
+  );
   const [removeLogo, setRemoveLogo] = useState(false);
   const [filePreview, setFilePreview] = useState<string | null>(null);
 
@@ -64,7 +67,14 @@ export function AppearanceForm({ settings }: { settings: SiteSettings }) {
         <p className="mb-3 text-xs uppercase tracking-wide text-slate-400">
           Prévia do cabeçalho
         </p>
-        <div className="rounded-lg bg-slate-900 p-4 ring-1 ring-slate-700">
+        <div
+          className="p-4 ring-1 ring-slate-700"
+          style={
+            layoutStyle === "bold"
+              ? { backgroundColor: color, borderRadius: "1.25rem" }
+              : { backgroundColor: "#0f172a", borderRadius: "0.75rem" }
+          }
+        >
           <div className="flex items-center gap-3">
             {logoSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -77,7 +87,9 @@ export function AppearanceForm({ settings }: { settings: SiteSettings }) {
               <span
                 aria-hidden="true"
                 className="flex h-10 w-10 items-center justify-center rounded-full text-xl"
-                style={{ backgroundColor: color }}
+                style={{
+                  backgroundColor: layoutStyle === "bold" ? "#ffffff" : color,
+                }}
               >
                 🚌
               </span>
@@ -86,19 +98,32 @@ export function AppearanceForm({ settings }: { settings: SiteSettings }) {
               <p className="truncate text-xl font-bold leading-tight">
                 {serviceName || "Nome do serviço"}
               </p>
-              <p className="truncate text-xs text-slate-400">{tagline}</p>
+              <p
+                className={`truncate text-xs ${layoutStyle === "bold" ? "text-white/80" : "text-slate-400"}`}
+              >
+                {tagline}
+              </p>
             </div>
           </div>
           <div className="mt-3 flex gap-2">
             <span
-              className="rounded px-3 py-2 text-sm font-semibold text-white"
-              style={{ backgroundColor: color }}
+              className="rounded-full px-4 py-2 text-sm font-semibold"
+              style={
+                layoutStyle === "bold"
+                  ? { backgroundColor: "#ffffff", color }
+                  : { backgroundColor: color, color: "#ffffff" }
+              }
             >
               Horários
             </span>
             <span
               className="px-3 py-2 text-sm"
-              style={{ color: `color-mix(in srgb, ${color} 55%, white)` }}
+              style={{
+                color:
+                  layoutStyle === "bold"
+                    ? "#ffffff"
+                    : `color-mix(in srgb, ${color} 55%, white)`,
+              }}
             >
               Link
             </span>
@@ -202,6 +227,85 @@ export function AppearanceForm({ settings }: { settings: SiteSettings }) {
               Remover o logotipo atual
             </label>
           )}
+        </div>
+      </section>
+
+      {/* Estilo do layout */}
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Estilo do layout</h2>
+        <p className="text-sm text-slate-400">
+          Muda o visual do app do passageiro (cabeçalho, cartões, botões e
+          rodapé). Dá para trocar quando quiser; os dados não mudam.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(
+            [
+              {
+                value: "clean",
+                title: "Moderno e limpo",
+                text: "Fundo claro, cartões suaves e muito espaço. Leitura rápida e sóbria.",
+              },
+              {
+                value: "bold",
+                title: "Ousado e chamativo",
+                text: "Cabeçalho na cor da marca, faixa de boas-vindas e cartões grandes. Mais destaque.",
+              },
+            ] as const
+          ).map((option) => {
+            const selected = layoutStyle === option.value;
+            return (
+              <label
+                key={option.value}
+                className={`block cursor-pointer rounded-xl p-3 ring-2 ${
+                  selected
+                    ? "bg-slate-800 ring-blue-400"
+                    : "bg-slate-800/60 ring-slate-700 hover:ring-slate-500"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="layoutStyle"
+                  value={option.value}
+                  checked={selected}
+                  onChange={() => setLayoutStyle(option.value)}
+                  className="sr-only"
+                />
+                {/* Miniatura do estilo */}
+                <span
+                  aria-hidden="true"
+                  className="block overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-600"
+                >
+                  <span
+                    className="block h-5"
+                    style={
+                      option.value === "bold"
+                        ? { backgroundColor: color }
+                        : {
+                            backgroundColor: "#ffffff",
+                            borderBottom: "1px solid #dfe3ec",
+                          }
+                    }
+                  />
+                  {option.value === "bold" && (
+                    <span
+                      className="mx-2 mt-2 block h-6 rounded-lg"
+                      style={{
+                        background: `linear-gradient(135deg, ${color}, #0f172a)`,
+                      }}
+                    />
+                  )}
+                  <span className="mx-2 my-2 block h-10 rounded-lg bg-slate-300" />
+                </span>
+                <span className="mt-2 block text-sm font-semibold">
+                  {selected ? "● " : "○ "}
+                  {option.title}
+                </span>
+                <span className="mt-0.5 block text-xs text-slate-400">
+                  {option.text}
+                </span>
+              </label>
+            );
+          })}
         </div>
       </section>
 

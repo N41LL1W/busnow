@@ -59,8 +59,9 @@ export function MyStopPanel({ lines }: { lines: PanelLine[] }) {
 
   return (
     <section
+      id="meu-ponto"
       aria-labelledby="my-stop-title"
-      className="relative z-10 -mt-5 rounded-t-3xl border-t border-line bg-card p-5 shadow-[0_-10px_30px_rgba(0,0,0,0.12)] lg:sticky lg:top-20 lg:order-first lg:mt-0 lg:self-start lg:rounded-2xl lg:border lg:shadow-sm"
+      className="relative z-10 -mt-5 scroll-mt-24 rounded-t-3xl border-t border-line bg-card p-5 shadow-[0_-10px_30px_rgba(0,0,0,0.12)] lg:sticky lg:top-20 lg:order-first lg:mt-0 lg:self-start lg:rounded-[var(--r-card)] lg:border lg:shadow-[var(--shadow-card)]"
     >
       {/* "alça" do painel, só no celular */}
       <div
@@ -79,7 +80,7 @@ export function MyStopPanel({ lines }: { lines: PanelLine[] }) {
           onChange={(event) =>
             setMyStop(event.target.value ? Number(event.target.value) : null)
           }
-          className="min-h-12 w-full rounded-xl border border-line bg-card-2 px-3 text-base text-ink"
+          className="min-h-12 w-full rounded-[var(--r-ctl)] border border-line bg-card-2 px-3 text-base text-ink"
         >
           <option value="">Escolha onde você espera o ônibus…</option>
           {lines.map((line) => (
@@ -105,8 +106,8 @@ export function MyStopPanel({ lines }: { lines: PanelLine[] }) {
 
       {stopId !== null && !current && !failed && (
         <div className="mt-4 space-y-2" aria-hidden="true">
-          <div className="h-24 animate-pulse rounded-2xl bg-card-2" />
-          <div className="h-12 animate-pulse rounded-xl bg-card-2" />
+          <div className="h-24 animate-pulse rounded-[var(--r-card)] bg-card-2" />
+          <div className="h-12 animate-pulse rounded-[var(--r-ctl)] bg-card-2" />
         </div>
       )}
 
@@ -117,14 +118,14 @@ export function MyStopPanel({ lines }: { lines: PanelLine[] }) {
       )}
 
       {current && !first && (
-        <p className="mt-4 rounded-xl bg-card-2 p-4 text-sm text-muted">
+        <p className="mt-4 rounded-[var(--r-ctl)] bg-card-2 p-4 text-sm text-muted">
           Nenhum ônibus a caminho de {stopName ?? "este ponto"} no momento.
         </p>
       )}
 
       <div aria-live="polite">
         {first && (
-          <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-card-2">
+          <div className="mt-4 overflow-hidden rounded-[var(--r-card)] border border-line bg-card-2">
             <div
               className="h-1.5"
               style={{ backgroundColor: lineByCode.get(first.lineCode)?.color }}
@@ -155,7 +156,7 @@ export function MyStopPanel({ lines }: { lines: PanelLine[] }) {
               return (
                 <li
                   key={`${arrival.lineCode}-${arrival.vehicleId}`}
-                  className="flex items-center gap-3 rounded-xl border border-line px-3 py-3"
+                  className="flex items-center gap-3 rounded-[var(--r-ctl)] border border-line px-3 py-3"
                 >
                   <span
                     className="rounded-md px-2 py-0.5 text-xs font-bold text-white"

@@ -61,7 +61,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(NEXT[mode])}
       aria-label={LABELS[mode]}
       title={LABELS[mode]}
-      className="flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-card-2 hover:text-ink"
+      className="ui-icon-btn flex h-11 w-11 items-center justify-center rounded-full"
     >
       <Icon mode={mode} />
     </button>

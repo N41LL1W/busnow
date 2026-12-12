@@ -115,3 +115,234 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =====================================================================
+   Estilo do layout (Painel > Aparência): "clean" (padrão) ou "bold".
+   O <html> recebe data-style; tudo abaixo só troca o visual, nunca a
+   estrutura nem os dados.
+   ===================================================================== */
+:root {
+  --r-card: 1rem;
+  --r-ctl: 0.75rem;
+  --shadow-card:
+    0 1px 2px rgb(15 23 42 / 0.05), 0 10px 28px -16px rgb(15 23 42 / 0.22);
+  --intro-h: 6rem; /* altura da faixa de boas-vindas (usada para dimensionar o mapa) */
+}
+:root[data-style="bold"] {
+  --r-card: 1.5rem;
+  --r-ctl: 1rem;
+  --shadow-card: 0 18px 40px -20px
+    color-mix(in srgb, var(--brand) 65%, transparent);
+  --intro-h: 11.5rem;
+}
+
+/* Cartão */
+.ui-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+:root[data-style="bold"] .ui-card {
+  border-color: color-mix(in srgb, var(--brand) 20%, var(--line));
+}
+
+/* Botões */
+.ui-btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.1rem;
+  border-radius: var(--r-ctl);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+:root[data-style="bold"] .ui-btn {
+  border-radius: 9999px;
+}
+.ui-btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+.ui-btn-outline {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+/* Cabeçalho */
+.ui-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+.ui-header-sub {
+  color: var(--muted);
+}
+.ui-mark {
+  background: var(--brand);
+  color: #fff;
+}
+.ui-nav-link {
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.ui-nav-link:hover {
+  background: var(--card-2);
+  color: var(--ink);
+}
+.ui-nav-link[aria-current="page"] {
+  background: var(--brand);
+  color: #fff;
+}
+.ui-icon-btn {
+  color: var(--muted);
+}
+.ui-icon-btn:hover {
+  background: var(--card-2);
+  color: var(--ink);
+}
+:root[data-style="bold"] .ui-header {
+  background: var(--brand);
+  color: #fff;
+  border-bottom-color: transparent;
+  box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--brand) 80%, black);
+  backdrop-filter: none;
+}
+:root[data-style="bold"] .ui-header-sub {
+  color: rgb(255 255 255 / 0.82);
+}
+:root[data-style="bold"] .ui-mark {
+  background: #fff;
+  color: var(--brand);
+}
+:root[data-style="bold"] .ui-nav-link {
+  color: rgb(255 255 255 / 0.88);
+}
+:root[data-style="bold"] .ui-nav-link:hover {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+:root[data-style="bold"] .ui-nav-link[aria-current="page"] {
+  background: #fff;
+  color: var(--brand);
+}
+:root[data-style="bold"] .ui-icon-btn {
+  color: rgb(255 255 255 / 0.9);
+}
+:root[data-style="bold"] .ui-icon-btn:hover {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+
+/* Faixa de boas-vindas da tela inicial */
+.ui-intro {
+  position: relative;
+  overflow: hidden;
+}
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+:root[data-style="bold"] .ui-intro {
+  background: linear-gradient(
+    135deg,
+    var(--brand) 0%,
+    color-mix(in srgb, var(--brand) 55%, #0b1220) 100%
+  );
+  color: #fff;
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+:root[data-style="bold"] .ui-intro::before,
+:root[data-style="bold"] .ui-intro::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.1);
+  pointer-events: none;
+}
+:root[data-style="bold"] .ui-intro::before {
+  width: 15rem;
+  height: 15rem;
+  right: -4rem;
+  top: -7rem;
+}
+:root[data-style="bold"] .ui-intro::after {
+  width: 9rem;
+  height: 9rem;
+  right: 6rem;
+  bottom: -5rem;
+}
+:root[data-style="bold"] .ui-intro .ui-chip {
+  background: rgb(255 255 255 / 0.16);
+  border-color: rgb(255 255 255 / 0.35);
+  color: #fff;
+}
+:root[data-style="bold"] .ui-intro .ui-intro-sub {
+  color: rgb(255 255 255 / 0.88);
+}
+:root[data-style="bold"] .ui-intro .ui-btn-primary {
+  background: #fff;
+  color: var(--brand);
+}
+:root[data-style="bold"] .ui-intro .ui-btn-outline {
+  background: rgb(255 255 255 / 0.14);
+  border-color: rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+
+/* Barra de abas do celular */
+.ui-tab-icon {
+  display: flex;
+  height: 1.75rem;
+  width: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+[aria-current="page"] > .ui-tab-icon {
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+}
+:root[data-style="bold"] [aria-current="page"] > .ui-tab-icon {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* Rodapé */
+.ui-footer {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.ui-footer strong,
+.ui-footer-title {
+  color: var(--ink);
+}
+:root[data-style="bold"] .ui-footer {
+  border-top: 0;
+  background: color-mix(in srgb, var(--brand) 88%, #0b1220);
+  color: rgb(255 255 255 / 0.85);
+}
+:root[data-style="bold"] .ui-footer strong,
+:root[data-style="bold"] .ui-footer-title {
+  color: #fff;
+}

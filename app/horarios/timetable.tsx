@@ -89,11 +89,12 @@ export function Timetable({
   return (
     <div className="space-y-5">
       {now?.holiday && (
-        <p role="status" className="notice notice-info rounded-xl px-4 py-3 text-sm">
+        <p role="status" className="notice notice-info rounded-[var(--r-ctl)] px-4 py-3 text-sm">
           Hoje é feriado ({now.holiday}). Valem os horários de{" "}
           {DAY_LABELS[now.dayType].toLowerCase()}.
         </p>
       )}
+
       {/* Linhas: abas que rolam de lado se não couberem */}
       <div
         role="tablist"
@@ -128,7 +129,7 @@ export function Timetable({
       <div
         role="group"
         aria-label="Dia da semana"
-        className="grid grid-cols-3 gap-1 rounded-xl bg-card-2 p-1"
+        className="grid grid-cols-3 gap-1 rounded-[var(--r-ctl)] bg-card-2 p-1"
       >
         {DAYS.map((item) => (
           <button
@@ -156,7 +157,7 @@ export function Timetable({
         <select
           value={stop?.id}
           onChange={(e) => setStopId(Number(e.target.value))}
-          className="mt-1 min-h-12 w-full rounded-xl border border-line bg-card px-3 text-base font-normal text-ink"
+          className="mt-1 min-h-12 w-full rounded-[var(--r-ctl)] border border-line bg-card px-3 text-base font-normal text-ink"
         >
           {line.stops.map((item) => (
             <option key={item.id} value={item.id}>
@@ -168,14 +169,14 @@ export function Timetable({
 
       <section
         aria-live="polite"
-        className="rounded-2xl border border-line bg-card p-4 sm:p-5"
+        className="ui-card p-4 sm:p-5"
       >
         {times.length === 0 ? (
           <p className="text-muted">Sem circulação neste dia.</p>
         ) : (
           <>
             {nextTime && (
-              <div className="mb-4 flex items-end justify-between gap-3 rounded-xl bg-card-2 p-4">
+              <div className="mb-4 flex items-end justify-between gap-3 rounded-[var(--r-ctl)] bg-card-2 p-4">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                     Próximo ônibus
@@ -188,7 +189,7 @@ export function Timetable({
               </div>
             )}
             {nowMinutes !== null && nextIndex === -1 && (
-              <p className="mb-4 rounded-xl bg-card-2 p-4 text-sm text-muted">
+              <p className="mb-4 rounded-[var(--r-ctl)] bg-card-2 p-4 text-sm text-muted">
                 Acabaram os horários de hoje neste ponto.
               </p>
             )}

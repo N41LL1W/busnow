@@ -8,49 +8,51 @@ export async function SiteFooter() {
     .join(" - ");
 
   return (
-    <footer className="mx-auto mt-10 max-w-7xl border-t border-line px-4 pb-28 pt-6 text-xs text-muted sm:px-6 md:pb-8">
-      <p className="font-semibold text-ink">
-        {settings.serviceName}
-        {place ? ` · ${place}` : ""}
-      </p>
-
-      {(settings.contactPhone || settings.contactEmail) && (
-        <p className="mt-1">
-          {settings.contactPhone && (
-            <a
-              href={`tel:${settings.contactPhone.replace(/[^\d+]/g, "")}`}
-              className="underline"
-            >
-              {settings.contactPhone}
-            </a>
-          )}
-          {settings.contactPhone && settings.contactEmail && " · "}
-          {settings.contactEmail && (
-            <a href={`mailto:${settings.contactEmail}`} className="underline">
-              {settings.contactEmail}
-            </a>
-          )}
+    <footer className="ui-footer">
+      <div className="mx-auto max-w-7xl px-4 pb-28 pt-6 text-xs sm:px-6 md:pb-8">
+        <p className="ui-footer-title font-semibold">
+          {settings.serviceName}
+          {place ? ` · ${place}` : ""}
         </p>
-      )}
 
-      <p className="mt-1">
-        <Link href="/termos" className="underline">
-          Termos de uso
-        </Link>
-        {" · "}
-        <Link href="/privacidade" className="underline">
-          Privacidade
-        </Link>
-      </p>
+        {(settings.contactPhone || settings.contactEmail) && (
+          <p className="mt-1">
+            {settings.contactPhone && (
+              <a
+                href={`tel:${settings.contactPhone.replace(/[^\d+]/g, "")}`}
+                className="underline"
+              >
+                {settings.contactPhone}
+              </a>
+            )}
+            {settings.contactPhone && settings.contactEmail && " · "}
+            {settings.contactEmail && (
+              <a href={`mailto:${settings.contactEmail}`} className="underline">
+                {settings.contactEmail}
+              </a>
+            )}
+          </p>
+        )}
 
-      {settings.showPoweredBy && (
         <p className="mt-1">
-          Tecnologia{" "}
-          <Link href="/prefeituras" className="underline">
-            BusNow
+          <Link href="/termos" className="underline">
+            Termos de uso
+          </Link>
+          {" · "}
+          <Link href="/privacidade" className="underline">
+            Privacidade
           </Link>
         </p>
-      )}
+
+        {settings.showPoweredBy && (
+          <p className="mt-1">
+            Tecnologia{" "}
+            <Link href="/prefeituras" className="underline">
+              BusNow
+            </Link>
+          </p>
+        )}
+      </div>
     </footer>
   );
 }

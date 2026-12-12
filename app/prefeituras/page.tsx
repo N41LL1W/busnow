@@ -146,7 +146,7 @@ function FeatureGrid({
   return (
     <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
-        <li key={item.title} className="rounded-2xl border border-line bg-card p-5">
+        <li key={item.title} className="rounded-[var(--r-card)] border border-line bg-card p-5">
           <h3 className="font-semibold">{item.title}</h3>
           <p className="mt-1 text-sm text-muted">{item.text}</p>
         </li>
@@ -180,14 +180,14 @@ export default function MunicipalitiesPage() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/"
-              className="inline-flex min-h-12 items-center rounded-xl bg-brand px-6 font-semibold text-white"
+              className="inline-flex min-h-12 items-center rounded-[var(--r-ctl)] bg-brand px-6 font-semibold text-white"
             >
               Ver o aplicativo funcionando
             </Link>
             {mailto && (
               <a
                 href={mailto}
-                className="inline-flex min-h-12 items-center rounded-xl border border-line bg-card px-6 font-semibold"
+                className="inline-flex min-h-12 items-center rounded-[var(--r-ctl)] border border-line bg-card px-6 font-semibold"
               >
                 Conversar sobre o BusNow
               </a>
@@ -226,7 +226,7 @@ export default function MunicipalitiesPage() {
             {STEPS.map((step, index) => (
               <li
                 key={step.title}
-                className="rounded-2xl border border-line bg-card p-5"
+                className="rounded-[var(--r-card)] border border-line bg-card p-5"
               >
                 <span
                   aria-hidden="true"
@@ -269,7 +269,7 @@ export default function MunicipalitiesPage() {
         {/* Perguntas */}
         <section aria-labelledby="perguntas">
           <SectionTitle id="perguntas" eyebrow="Perguntas frequentes" title="Dúvidas comuns" />
-          <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-card">
+          <div className="mt-6 divide-y divide-line rounded-[var(--r-card)] border border-line bg-card">
             {FAQ.map((item) => (
               <details key={item.question} className="group p-5">
                 <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 font-semibold">
@@ -302,7 +302,7 @@ export default function MunicipalitiesPage() {
           {mailto ? (
             <a
               href={mailto}
-              className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-white px-6 font-semibold text-slate-900"
+              className="mt-6 inline-flex min-h-12 items-center rounded-[var(--r-ctl)] bg-white px-6 font-semibold text-slate-900"
             >
               Enviar e-mail: {CONTACT_EMAIL}
             </a>

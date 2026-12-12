@@ -3,6 +3,12 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { notices, siteSettings } from "@/db/settings-schema";
 
+export type LayoutStyle = "clean" | "bold";
+
+export function parseLayoutStyle(value: unknown): LayoutStyle {
+  return value === "bold" ? "bold" : "clean";
+}
+
 export type SiteSettings = {
   serviceName: string;
   cityName: string;
@@ -18,6 +24,7 @@ export type SiteSettings = {
   contactAddress: string;
   aboutText: string;
   showPoweredBy: boolean;
+  layoutStyle: LayoutStyle;
 };
 
 // Usado enquanto o painel ainda não foi preenchido
@@ -36,6 +43,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   contactAddress: "",
   aboutText: "",
   showPoweredBy: true,
+  layoutStyle: "clean",
 };
 
 // Lê direto do banco, sem cache (o painel usa esta)
@@ -56,12 +64,13 @@ export async function readSettings(): Promise<SiteSettings> {
       contactAddress: siteSettings.contactAddress,
       aboutText: siteSettings.aboutText,
       showPoweredBy: siteSettings.showPoweredBy,
+      layoutStyle: siteSettings.layoutStyle,
     })
     .from(siteSettings)
     .where(eq(siteSettings.id, 1))
     .limit(1);
 
-  return row ?? DEFAULT_SETTINGS;
+  return row ? { ...row, layoutStyle: parseLayoutStyle(row.layoutStyle) } : DEFAULT_SETTINGS;
 }
 
 // A versão pública: em cache, invalidada pela etiqueta "settings" quando o

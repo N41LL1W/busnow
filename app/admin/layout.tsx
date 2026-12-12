@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentAdmin } from "@/lib/auth";
 import { can, ROLES } from "@/lib/permissions";
+import { AdminNav, type NavGroup } from "./admin-nav";
 import { logoutAction } from "./actions";
 
 export const metadata: Metadata = {
@@ -10,98 +10,84 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-async function AdminBar() {
+// Monta o menu só com o que o perfil da pessoa pode abrir
+async function AdminShell({ children }: { children: React.ReactNode }) {
   const admin = await getCurrentAdmin();
-  if (!admin) return null;
+  // Sem login (tela de entrada): sem menu
+  if (!admin) return <>{children}</>;
+
+  const groups: NavGroup[] = [];
+
+  if (can(admin.role, "content.write")) {
+    groups.push({
+      title: "Operação",
+      items: [
+        { href: "/admin/linhas", label: "Linhas", icon: "🚌" },
+        { href: "/admin/horarios", label: "Horários", icon: "🕒" },
+        { href: "/admin/cadastros", label: "Cadastros", icon: "🗂️" },
+        { href: "/admin/feriados", label: "Feriados", icon: "📅" },
+        { href: "/admin/tarifas", label: "Tarifas", icon: "💲" },
+        { href: "/admin/operadoras", label: "Operadoras", icon: "🏢" },
+      ],
+    });
+    groups.push({
+      title: "Passageiros",
+      items: [
+        { href: "/admin/avisos", label: "Avisos", icon: "📣" },
+        { href: "/admin/ocorrencias", label: "Ocorrências", icon: "⚠️" },
+        { href: "/admin/fotos", label: "Fotos", icon: "📷" },
+        { href: "/admin/qrcodes", label: "QR Codes", icon: "▦" },
+      ],
+    });
+  } else {
+    groups.push({
+      title: "Passageiros",
+      items: [{ href: "/admin/qrcodes", label: "QR Codes", icon: "▦" }],
+    });
+  }
+
+  const analysis = [
+    { href: "/admin/relatorios", label: "Relatórios", icon: "📊" },
+    { href: "/admin/dados", label: "Dados", icon: "💾" },
+  ];
+  if (can(admin.role, "audit.view")) {
+    analysis.push({ href: "/admin/auditoria", label: "Atividades", icon: "🧾" });
+  }
+  groups.push({ title: "Análise", items: analysis });
+
+  const system = [];
+  if (can(admin.role, "settings.write")) {
+    system.push({ href: "/admin/aparencia", label: "Aparência", icon: "🎨" });
+  }
+  if (can(admin.role, "audit.view")) {
+    system.push({ href: "/admin/integracao", label: "Integração", icon: "🔌" });
+  }
+  if (can(admin.role, "settings.write")) {
+    system.push({ href: "/admin/fontes-externas", label: "Fonte externa", icon: "🌎" });
+  }
+  if (can(admin.role, "users.view")) {
+    system.push({ href: "/admin/usuarios", label: "Usuários", icon: "👥" });
+  }
+  if (system.length > 0) groups.push({ title: "Sistema", items: system });
+
+  groups.push({
+    title: "Minha conta",
+    items: [
+      { href: "/admin/senha", label: "Senha", icon: "🔑" },
+      { href: "/admin/seguranca", label: "Segurança", icon: "🛡️" },
+    ],
+  });
 
   return (
-    <nav
-      aria-label="Menu do painel"
-      className="fixed bottom-3 left-1/2 print:hidden z-2000 flex max-w-[95vw] -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl bg-slate-900/95 px-4 py-2 text-xs text-white shadow-lg"
-    >
-      <span className="text-slate-400">
-        {admin.name} ({ROLES[admin.role]})
-      </span>
-      {can(admin.role, "content.write") && (
-        <>
-          <Link href="/admin/linhas" className="text-blue-300">
-            Linhas
-          </Link>
-          <Link href="/admin/horarios" className="text-blue-300">
-            Horários
-          </Link>
-          <Link href="/admin/cadastros" className="text-blue-300">
-            Cadastros
-          </Link>
-          <Link href="/admin/feriados" className="text-blue-300">
-            Feriados
-          </Link>
-          <Link href="/admin/avisos" className="text-blue-300">
-            Avisos
-          </Link>
-          <Link href="/admin/tarifas" className="text-blue-300">
-            Tarifas
-          </Link>
-          <Link href="/admin/operadoras" className="text-blue-300">
-            Operadoras
-          </Link>
-          <Link href="/admin/ocorrencias" className="text-blue-300">
-            Ocorrências
-          </Link>
-          <Link href="/admin/fotos" className="text-blue-300">
-            Fotos
-          </Link>
-        </>
-      )}
-      {can(admin.role, "settings.write") && (
-        <Link href="/admin/aparencia" className="text-blue-300">
-          Aparência
-        </Link>
-      )}
-      <Link href="/admin/qrcodes" className="text-blue-300">
-        QR Codes
-      </Link>
-      <Link href="/admin/relatorios" className="text-blue-300">
-        Relatórios
-      </Link>
-      <Link href="/admin/dados" className="text-blue-300">
-        Dados
-      </Link>
-      {can(admin.role, "audit.view") && (
-        <Link href="/admin/integracao" className="text-blue-300">
-          Integração
-        </Link>
-      )}
-      {can(admin.role, "settings.write") && (
-        <Link href="/admin/fontes-externas" className="text-blue-300">
-          Fonte externa
-        </Link>
-      )}
-      {can(admin.role, "audit.view") && (
-        <Link href="/admin/auditoria" className="text-blue-300">
-          Atividades
-        </Link>
-      )}
-      {can(admin.role, "users.view") && (
-        <Link href="/admin/usuarios" className="text-blue-300">
-          Usuários
-        </Link>
-      )}
-      <Link href="/admin/senha" className="text-blue-300">
-        Senha
-      </Link>
-      <Link href="/admin/seguranca" className="text-blue-300">
-        Segurança
-      </Link>
-      <Link href="/" target="_blank" className="text-blue-300">
-        Ver o app
-      </Link>
-      <form action={logoutAction}>
-        <button type="submit" className="text-red-300">
-          Sair
-        </button>
-      </form>
-    </nav>
+    <div className="min-h-dvh bg-slate-900 lg:flex">
+      <AdminNav
+        groups={groups}
+        userName={admin.name}
+        roleLabel={ROLES[admin.role]}
+        logout={logoutAction}
+      />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
   );
 }
 
@@ -111,14 +97,9 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
-      {children}
-      {/* Espaço para a barra fixa do painel não cobrir o fim da página */}
-      <div aria-hidden="true" className="h-24 bg-slate-900 print:hidden" />
-      {/* Suspense: descobrir quem está logado depende do pedido de cada pessoa */}
-      <Suspense fallback={null}>
-        <AdminBar />
-      </Suspense>
-    </>
+    // Suspense: descobrir quem está logado depende do pedido de cada pessoa
+    <Suspense fallback={<div className="min-h-dvh bg-slate-900" />}>
+      <AdminShell>{children}</AdminShell>
+    </Suspense>
   );
 }

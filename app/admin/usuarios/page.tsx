@@ -78,7 +78,7 @@ async function Gate() {
 
 export default function UsersPage() {
   return (
-    <main className="min-h-screen bg-slate-900 p-4 pb-28 text-white sm:p-8">
+    <main className="min-h-screen bg-slate-900 p-4 pb-12 text-white sm:p-8">
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl font-bold">Usuários e perfis</h1>
         <Suspense fallback={<div className="mt-6 h-48 animate-pulse rounded-lg bg-slate-800" />}>

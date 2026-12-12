@@ -192,7 +192,7 @@ async function Gate({ searchParams }: { searchParams: SearchParams }) {
 
 export default function IntegrationPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="min-h-screen bg-slate-900 p-4 pb-28 text-white sm:p-8">
+    <main className="min-h-screen bg-slate-900 p-4 pb-12 text-white sm:p-8">
       <div className="mx-auto max-w-3xl">
         <h1 className="text-2xl font-bold">Integração</h1>
         <p className="mt-1 text-sm text-slate-400">

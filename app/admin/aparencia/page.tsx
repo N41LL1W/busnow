@@ -12,7 +12,7 @@ async function Gate() {
 
 export default function AppearancePage() {
   return (
-    <main className="min-h-screen bg-slate-900 p-4 pb-28 text-white sm:p-8">
+    <main className="min-h-screen bg-slate-900 p-4 pb-12 text-white sm:p-8">
       <Suspense fallback={null}>
         <Gate />
       </Suspense>

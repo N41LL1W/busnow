@@ -50,7 +50,7 @@ export function StopArrivals({ stopId, stopName, lines }: Props) {
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">
         Ponto de ônibus
       </p>
-      <h1 id="ponto-title" className="mt-1 text-2xl font-bold">
+      <h1 id="ponto-title" className="mt-1 text-3xl font-extrabold tracking-tight">
         {stopName}
       </h1>
       <p className="mt-1 text-sm text-muted">
@@ -58,7 +58,7 @@ export function StopArrivals({ stopId, stopName, lines }: Props) {
       </p>
 
       {result === null && (
-        <div aria-hidden="true" className="mt-5 h-28 animate-pulse rounded-2xl bg-card-2" />
+        <div aria-hidden="true" className="mt-5 h-28 animate-pulse rounded-[var(--r-card)] bg-card-2" />
       )}
       {result === "error" && (
         <p role="alert" className="mt-5 text-sm text-amber-600">
@@ -66,7 +66,7 @@ export function StopArrivals({ stopId, stopName, lines }: Props) {
         </p>
       )}
       {arrivals && arrivals.length === 0 && (
-        <p className="mt-5 rounded-xl bg-card-2 p-4 text-sm text-muted">
+        <p className="mt-5 rounded-[var(--r-ctl)] bg-card-2 p-4 text-sm text-muted">
           Nenhum ônibus a caminho deste ponto no momento.
         </p>
       )}
@@ -77,7 +77,7 @@ export function StopArrivals({ stopId, stopName, lines }: Props) {
           return (
             <li
               key={`${arrival.lineCode}-${arrival.vehicleId}`}
-              className="flex items-center gap-3 rounded-2xl border border-line bg-card p-4"
+              className="ui-card flex items-center gap-3 p-4"
             >
               <span
                 className="rounded-md px-2 py-0.5 text-sm font-bold text-white"
@@ -102,7 +102,7 @@ export function StopArrivals({ stopId, stopName, lines }: Props) {
           setMyStop(stopId);
           setSaved(true);
         }}
-        className="mt-6 min-h-12 w-full rounded-xl bg-brand px-4 font-semibold text-white"
+        className="ui-btn ui-btn-primary mt-6 w-full"
       >
         {saved ? "Salvo como Meu ponto neste celular" : "Usar como Meu ponto"}
       </button>

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
+import { HomeIntro } from "@/components/home-intro";
 import { getLinesWithStops } from "@/lib/queries";
 import { BusMap } from "./bus-map";
 import { InstallPrompt } from "./install-prompt";
@@ -34,11 +35,9 @@ export default function Home() {
 
   return (
     <AppShell>
-      {simulated && (
-        <p className="mx-auto max-w-7xl px-4 pt-3 text-xs text-muted sm:px-6">
-          Modo demonstração: as posições dos ônibus são simuladas.
-        </p>
-      )}
+      <Suspense fallback={null}>
+        <HomeIntro simulated={simulated} />
+      </Suspense>
 
       {/* Celular: mapa em cima, painel sobreposto por baixo.
           Computador: painel à esquerda, mapa à direita. */}
@@ -48,11 +47,11 @@ export default function Home() {
             <>
               <div
                 aria-hidden="true"
-                className="h-[52dvh] min-h-72 animate-pulse bg-card-2 lg:h-[calc(100dvh-9rem)] lg:rounded-2xl"
+                className="h-[52dvh] min-h-72 animate-pulse bg-card-2 lg:h-[calc(100dvh-9rem-var(--intro-h))] lg:rounded-[var(--r-card)]"
               />
               <div
                 aria-hidden="true"
-                className="relative -mt-5 h-48 animate-pulse rounded-t-3xl bg-card lg:order-first lg:mt-0 lg:rounded-2xl"
+                className="relative -mt-5 h-48 animate-pulse rounded-t-3xl bg-card lg:order-first lg:mt-0 lg:rounded-[var(--r-card)]"
               />
             </>
           }

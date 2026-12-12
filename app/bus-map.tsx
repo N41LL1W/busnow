@@ -97,7 +97,6 @@ export function BusMap({ lines }: { lines: LineWithStops[] }) {
           title.textContent = stop.name;
           const body = document.createElement("div");
           body.className = "mt-1 text-sm";
-          
           // Botão para salvar este ponto como "meu ponto"
           const saveButton = document.createElement("button");
           saveButton.type = "button";
@@ -224,32 +223,30 @@ export function BusMap({ lines }: { lines: LineWithStops[] }) {
   return (
     // isolate: mantém as camadas internas do Leaflet (que usam z-index alto)
     // dentro deste bloco, sem passar por cima do resto da página
-    <div
-      className="relative isolate w-full overflow-hidden rounded-lg text-slate-900"
-      style={{ height: "55dvh", minHeight: "20rem" }}
-    >
+    <div className="relative isolate h-[52dvh] min-h-72 w-full overflow-hidden text-slate-900 lg:h-[calc(100dvh-9rem-var(--intro-h))] lg:rounded-[var(--r-card)] lg:shadow-[var(--shadow-card)]">
       <div ref={containerRef} className="h-full w-full" />
 
-      {/* Selo de status no canto superior DIREITO, pois o botão de zoom do Leaflet fica no esquerdo. z-[1000] para ficar acima do mapa. */}
-        <div className="absolute right-3 top-3 z-1000 rounded-xl border border-line bg-card/90 px-3 py-2 text-xs text-ink shadow-lg backdrop-blur">
-          <p className="flex items-center gap-2 font-semibold">
-            <span
-              aria-hidden="true"
-              className={`h-2 w-2 rounded-full ${failed ? "bg-amber-500" : "animate-pulse bg-emerald-500"}`}
-            />
-            {vehicles.length} em operação
+      {/* Selo de status no canto superior DIREITO, pois o botão de zoom do
+          Leaflet fica no esquerdo. z-[1000] para ficar acima do mapa. */}
+      <div className="absolute right-3 top-3 z-1000 rounded-[var(--r-ctl)] border border-line bg-card/90 px-3 py-2 text-xs text-ink shadow-lg backdrop-blur">
+        <p className="flex items-center gap-2 font-semibold">
+          <span
+            aria-hidden="true"
+            className={`h-2 w-2 rounded-full ${failed ? "bg-amber-500" : "animate-pulse bg-emerald-500"}`}
+          />
+          {vehicles.length} em operação
+        </p>
+        {updatedAt && (
+          <p className="mt-0.5 text-muted">
+            Atualizado às {new Date(updatedAt).toLocaleTimeString("pt-BR")}
           </p>
-          {updatedAt && (
-            <p className="mt-0.5 text-muted">
-              Atualizado às {new Date(updatedAt).toLocaleTimeString("pt-BR")}
-            </p>
-          )}
-          {failed && (
-            <p className="mt-0.5 text-amber-600">
-              Conexão instável. Mostrando a última posição.
-            </p>
-          )}
-        </div>
+        )}
+        {failed && (
+          <p className="mt-0.5 text-amber-600">
+            Conexão instável. Mostrando a última posição.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

@@ -106,7 +106,7 @@ async function Gate() {
 
 export default function NoticesPage() {
   return (
-    <main className="min-h-screen bg-slate-900 p-4 pb-28 text-white sm:p-8">
+    <main className="min-h-screen bg-slate-900 p-4 pb-12 text-white sm:p-8">
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl font-bold">Avisos de serviço</h1>
         <p className="mt-1 text-sm text-slate-400">

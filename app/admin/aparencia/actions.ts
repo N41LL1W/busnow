@@ -61,6 +61,7 @@ const fieldsSchema = z.object({
     .trim()
     .max(100, "Frase de apresentação: no máximo 100 caracteres."),
   primaryColor: z.string().trim().refine(isHexColor, "Cor inválida."),
+  layoutStyle: z.enum(["clean", "bold"], { message: "Escolha um estilo de layout." }),
   contactPhone: z
     .string()
     .trim()
@@ -172,6 +173,7 @@ export async function saveSettingsAction(
   await recordAudit(admin, "appearance.save", "Aparência e informações do serviço atualizadas", {
     serviceName: data.serviceName,
     primaryColor: data.primaryColor,
+    layoutStyle: data.layoutStyle,
     logo: logoPatch ? (logoPatch.logoBase64 ? "novo logotipo" : "logotipo removido") : "mantido",
   });
 

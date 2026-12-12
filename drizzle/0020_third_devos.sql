@@ -1,0 +1,1 @@
+ALTER TABLE "site_settings" ADD COLUMN "layout_style" text DEFAULT 'clean' NOT NULL;

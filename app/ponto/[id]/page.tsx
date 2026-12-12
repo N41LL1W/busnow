@@ -35,7 +35,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             src={`/api/stops/${stopId}/photo`}
             alt={`Foto do ponto ${stopName}, para você reconhecer o local`}
             loading="lazy"
-            className="w-full rounded-2xl object-cover"
+            className="w-full rounded-[var(--r-card)] object-cover"
           />
           <figcaption className="mt-1 text-xs text-muted">Foto do ponto</figcaption>
         </figure>
@@ -50,7 +50,7 @@ export default function StopPage({ params }: { params: Promise<{ id: string }> }
     <AppShell>
       <Suspense
         fallback={
-          <div aria-hidden="true" className="mx-auto mt-6 h-48 max-w-xl animate-pulse rounded-2xl bg-card-2" />
+          <div aria-hidden="true" className="mx-auto mt-6 h-48 max-w-xl animate-pulse rounded-[var(--r-card)] bg-card-2" />
         }
       >
         <Content params={params} />

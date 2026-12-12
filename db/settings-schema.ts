@@ -31,6 +31,8 @@ export const siteSettings = pgTable("site_settings", {
   contactAddress: text("contact_address").notNull().default(""),
   aboutText: text("about_text").notNull().default(""),
   showPoweredBy: boolean("show_powered_by").notNull().default(true),
+  // Estilo do layout público: "clean" (moderno e limpo) ou "bold" (ousado)
+  layoutStyle: text("layout_style").notNull().default("clean"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

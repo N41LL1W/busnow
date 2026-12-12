@@ -70,7 +70,7 @@ export function NearestStopButton({ stops }: { stops: StopWithCoords[] }) {
         type="button"
         onClick={locate}
         disabled={state.kind === "loading"}
-        className="min-h-11 w-full rounded-xl border border-line px-3 text-sm font-semibold text-ink disabled:opacity-60"
+        className="ui-btn ui-btn-outline w-full disabled:opacity-60"
       >
         {state.kind === "loading" ? "Procurando…" : "Achar o ponto mais perto de mim"}
       </button>
