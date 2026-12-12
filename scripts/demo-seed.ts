@@ -24,6 +24,7 @@ async function main() {
 
   const { db } = await import("../db");
   const s = await import("../db/schema");
+  const cfg = await import("../db/settings-schema");
 
   // Apaga na ordem certa (filhos antes dos pais)
   await db.delete(s.attachments);
@@ -36,6 +37,7 @@ async function main() {
   await db.delete(s.lines);
   await db.delete(s.operators);
   await db.delete(s.holidays);
+  await db.delete(cfg.notices);
 
   const [operator] = await db
     .insert(s.operators)
@@ -151,7 +153,37 @@ async function main() {
     createdBy: "demo",
   });
 
-  console.log("Demonstração criada: 2 linhas, 7 pontos, horários, feriados, tarifas, operadora, 2 veículos e 1 ocorrência.");
+  // Identidade da demonstração: nome fictício, estilo ousado (chama atenção) e um aviso de exemplo
+  const identity = {
+    serviceName: "BusNow Demonstração",
+    cityName: "Cidade Exemplo",
+    stateCode: "SP",
+    tagline: "Acompanhe o circular em tempo real",
+    primaryColor: "#1d4ed8",
+    contactPhone: "(00) 0000-0000",
+    contactEmail: "contato@exemplo.invalid",
+    contactSite: "",
+    contactHours: "Segunda a sexta, das 8h às 17h",
+    contactAddress: "Rua Exemplo, 100 - Centro",
+    aboutText:
+      "Ambiente de demonstração do BusNow, com dados fictícios. Nenhuma informação aqui é real.",
+    layoutStyle: "bold",
+    showPoweredBy: true,
+  };
+  await db
+    .insert(cfg.siteSettings)
+    .values({ id: 1, ...identity })
+    .onConflictDoUpdate({ target: cfg.siteSettings.id, set: { ...identity, updatedAt: new Date() } });
+
+  await db.insert(cfg.notices).values({
+    message: "Exemplo de aviso: o circular D1 faz desvio pela Rua Exemplo por causa de obras.",
+    severity: "warning",
+    startsAt: new Date(Date.now() - 60 * 60 * 1000),
+    endsAt: null,
+    active: true,
+  });
+
+  console.log("Demonstração criada: 2 linhas, 7 pontos, horários, feriados, tarifas, operadora, 2 veículos, 1 ocorrência, 1 aviso e a identidade da \"Cidade Exemplo\" (estilo ousado).");
   console.log("Crie um administrador para a demonstração: npm run admin -- create demo@exemplo.invalid \"Demonstração\"");
 }
 
