@@ -1,105 +1,74 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { getCurrentAdmin } from "@/lib/auth";
-import { can, ROLES } from "@/lib/permissions";
-import { AdminNav, type NavGroup } from "./admin-nav";
-import { logoutAction } from "./actions";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import { getSettings } from "@/lib/settings";
+import { ServiceWorkerRegister } from "./service-worker-register";
+import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Painel",
-  robots: { index: false, follow: false },
-};
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
 
-// Monta o menu só com o que o perfil da pessoa pode abrir
-async function AdminShell({ children }: { children: React.ReactNode }) {
-  const admin = await getCurrentAdmin();
-  // Sem login (tela de entrada): sem menu
-  if (!admin) return <>{children}</>;
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
 
-  const groups: NavGroup[] = [];
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings();
 
-  if (can(admin.role, "content.write")) {
-    groups.push({
-      title: "Operação",
-      items: [
-        { href: "/admin/linhas", label: "Linhas", icon: "🚌" },
-        { href: "/admin/horarios", label: "Horários", icon: "🕒" },
-        { href: "/admin/cadastros", label: "Cadastros", icon: "🗂️" },
-        { href: "/admin/feriados", label: "Feriados", icon: "📅" },
-        { href: "/admin/tarifas", label: "Tarifas", icon: "💲" },
-        { href: "/admin/operadoras", label: "Operadoras", icon: "🏢" },
-      ],
-    });
-    groups.push({
-      title: "Passageiros",
-      items: [
-        { href: "/admin/avisos", label: "Avisos", icon: "📣" },
-        { href: "/admin/ocorrencias", label: "Ocorrências", icon: "⚠️" },
-        { href: "/admin/fotos", label: "Fotos", icon: "📷" },
-        { href: "/admin/qrcodes", label: "QR Codes", icon: "▦" },
-      ],
-    });
-  } else {
-    groups.push({
-      title: "Passageiros",
-      items: [{ href: "/admin/qrcodes", label: "QR Codes", icon: "▦" }],
-    });
-  }
-
-  const analysis = [
-    { href: "/admin/relatorios", label: "Relatórios", icon: "📊" },
-    { href: "/admin/dados", label: "Dados", icon: "💾" },
-  ];
-  if (can(admin.role, "audit.view")) {
-    analysis.push({ href: "/admin/auditoria", label: "Atividades", icon: "🧾" });
-  }
-  groups.push({ title: "Análise", items: analysis });
-
-  const system = [];
-  if (can(admin.role, "settings.write")) {
-    system.push({ href: "/admin/aparencia", label: "Aparência", icon: "🎨" });
-  }
-  if (can(admin.role, "audit.view")) {
-    system.push({ href: "/admin/integracao", label: "Integração", icon: "🔌" });
-  }
-  if (can(admin.role, "settings.write")) {
-    system.push({ href: "/admin/fontes-externas", label: "Fonte externa", icon: "🌎" });
-  }
-  if (can(admin.role, "users.view")) {
-    system.push({ href: "/admin/usuarios", label: "Usuários", icon: "👥" });
-  }
-  if (system.length > 0) groups.push({ title: "Sistema", items: system });
-
-  groups.push({
-    title: "Minha conta",
-    items: [
-      { href: "/admin/senha", label: "Senha", icon: "🔑" },
-      { href: "/admin/seguranca", label: "Segurança", icon: "🛡️" },
-    ],
-  });
-
-  return (
-    <div className="min-h-dvh bg-slate-900 lg:flex">
-      <AdminNav
-        groups={groups}
-        userName={admin.name}
-        roleLabel={ROLES[admin.role]}
-        logout={logoutAction}
-      />
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
-  );
+  return {
+    title: {
+      default: settings.serviceName,
+      template: `%s | ${settings.serviceName}`,
+    },
+    description: settings.tagline || "Acompanhe os ônibus em tempo real.",
+    applicationName: settings.serviceName,
+    appleWebApp: {
+      capable: true,
+      title: settings.serviceName,
+      statusBarStyle: "black",
+    },
+    formatDetection: { telephone: false },
+  };
 }
 
-export default function AdminLayout({
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f6fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+  // permite usar a área segura (barra do iPhone) com env(safe-area-inset-*)
+  viewportFit: "cover",
+};
+
+export default async function RootLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+}: Readonly<{ children: React.ReactNode }>) {
+  const settings = await getSettings();
+
   return (
-    // Suspense: descobrir quem está logado depende do pedido de cada pessoa
-    <Suspense fallback={<div className="min-h-dvh bg-slate-900" />}>
-      <AdminShell>{children}</AdminShell>
-    </Suspense>
+    <html
+      lang="pt-BR"
+      // o script abaixo muda data-theme antes do React: sem isso, um aviso de hidratação
+      suppressHydrationWarning
+      // A cor da marca, escolhida no painel (já validada ao salvar)
+      style={{ "--brand": settings.primaryColor } as React.CSSProperties}
+    >
+      <head>
+        {/* Aplica o tema salvo ANTES da primeira pintura (evita o "piscar" claro) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("busnow:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        {children}
+        <ServiceWorkerRegister />
+      </body>
+    </html>
   );
 }
